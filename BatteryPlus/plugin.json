@@ -1,0 +1,17 @@
+{
+    "id": "batteryPlus",
+    "name": "Battery Plus",
+    "description": "A battery bar widget and popout with many styles and options for the system battery and connected devices",
+    "version": "0.0.1",
+    "author": "Marlon Kranz",
+    "type": "composite",
+    "capabilities": ["daemon", "dankbar-widget"],
+    "icon": "battery_full",
+    "components": {
+        "daemon": "./BatteryPlusService.qml",
+        "widget": "./BatteryPlusWidget.qml"
+    },
+    "settings": "./Settings.qml",
+    "requires_dms": ">=2.2.0",
+    "permissions": ["settings_read", "settings_write"]
+}
