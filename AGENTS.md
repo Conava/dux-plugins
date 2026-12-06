@@ -49,6 +49,12 @@ Everything that applies to all plugins belongs in the root README, everything sp
 | `Cast/CastService.qml` | The daemon. Finds and runs the helper and owns the single connection to it (`cast-helper attach`, JSON lines). Contains the state that every surface binds to (`devices`, `noCast`, `session`, `deps`), the setup and firewall checks, the install, update and terminal commands, the Cast report (`reportState`, `reportScript`) and the error texts for each `code` (`errorText`, `errorHint`). Also hosts the player and the AirPlay PIN window, which require a single instance. |
 | `Cast/CastWidget.qml` | Bar pills (horizontal and vertical), the Control Center tile and detail, and `DevicePanel` (device list, now playing, cast controls), which the bar popout and the Control Center detail share. |
 | `Cast/Settings.qml` | The settings page: Setup, quality, media playback, bar, firewall and ports, helper path, packages, Troubleshooting (Detailed logging, Copy report). |
+| `BatteryPlus/plugin.json` | Manifest: a composite plugin with a daemon and a bar widget, plus a settings page. |
+| `BatteryPlus/BatteryPlusService.qml` | The daemon. Single source of battery state for the pill, popout and settings: the system battery from `BatteryService`, connected devices from UPower, colors and the bar entries. |
+| `BatteryPlus/BatteryPlusWidget.qml` | Bar pills (horizontal and vertical), scroll wheel brightness, right click power profile cycle, and the popout. |
+| `BatteryPlus/PlusPopout.qml` | The popout: overview, statistics, power profile and devices, built from the other `Plus*.qml` parts. |
+| `BatteryPlus/Settings.qml` | The settings page: bar, entries (`PlusDeviceEditor.qml`) and popout options. |
+| `BatteryPlus/Options.js` | The settings with their defaults and valid values. A saved value that is not valid reads as the default. |
 
 ## Dev loop
 

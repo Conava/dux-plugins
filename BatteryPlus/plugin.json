@@ -2,7 +2,7 @@
     "id": "batteryPlus",
     "name": "Battery Plus",
     "description": "A battery bar widget and popout with many styles and options for the system battery and connected devices",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "author": "Marlon Kranz",
     "type": "composite",
     "capabilities": ["daemon", "dankbar-widget"],
