@@ -9,7 +9,7 @@ import qs.DCommon.Widgets
 Item {
     id: root
 
-    property PlusMetrics metrics: null
+    property StudioMetrics metrics: null
     property string layout: "compact"
     property var model: []
     property bool active: false
@@ -110,7 +110,7 @@ Item {
             Repeater {
                 model: root.model
 
-                PlusTile {
+                StudioTile {
                     id: tile
 
                     required property var modelData
@@ -141,12 +141,12 @@ Item {
         FrameCard {
             height: chipFlow.implicitHeight + pad * 2
 
-            PlusChipFlow {
+            StudioChipFlow {
                 id: chipFlow
                 width: parent.width
                 model: root.model
 
-                delegate: PlusChip {
+                delegate: StudioChip {
                     id: chip
 
                     metrics: root.metrics
@@ -195,7 +195,7 @@ Item {
         }
     }
 
-    component FrameCard: PlusCard {
+    component FrameCard: StudioCard {
         metrics: root.metrics
         restRadius: Theme.groupedListInnerRadius
         topLeftRadius: root.topRadius
@@ -266,7 +266,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, room)
 
-                PlusLabel {
+                StudioLabel {
                     id: labelText
                     width: Math.min(implicitWidth, parent.room)
                     text: entry.label
@@ -274,7 +274,7 @@ Item {
                     color: Theme.onSurfaceVariant
                 }
 
-                PlusLabel {
+                StudioLabel {
                     id: valueText
                     width: Math.min(implicitWidth, parent.room)
                     text: entry.value
@@ -289,7 +289,7 @@ Item {
         }
     }
 
-    component StatRow: PlusCard {
+    component StatRow: StudioCard {
         id: row
         metrics: root.metrics
         property string label: ""
@@ -322,7 +322,7 @@ Item {
                 bad: row.bad
             }
 
-            PlusLabel {
+            StudioLabel {
                 Layout.fillWidth: true
                 text: row.label
                 font.pixelSize: root.metrics.fontMedium

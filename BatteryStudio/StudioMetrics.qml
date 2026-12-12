@@ -50,19 +50,19 @@ QtObject {
     readonly property real cardFill: compact ? heroSmall : Theme.iconButtonSize * 3 + Theme.spacingL + Math.round(shellOffset * Theme.spacingXL)
     readonly property real smallNumberSize: Theme.fontSizeDisplay
 
-    // Stroke, wave and hatch geometry in pixels; the theme has no tokens for these.
+    // Stroke, wave and hatch geometry. The theme has no tokens for these, so they are built from spacing steps where the value fits one.
     readonly property real gaugeStroke: Theme.spacingXS
-    readonly property real barStroke: 6
+    readonly property real barStroke: Theme.spacingS - Theme.spacingXXS
     readonly property real heroStroke: Theme.spacingS
     readonly property real heroActionsInset: Theme.spacingXS
-    readonly property real badgeCut: 1.5
+    readonly property real badgeCut: Theme.spacingXXS * 0.75
     readonly property real wavelength: 40
     readonly property real waveAmp: 3
-    readonly property real waveAmpThin: 2
+    readonly property real waveAmpThin: Theme.spacingXXS
     readonly property real trackGap: 5
     readonly property real ringGap: Theme.spacingS
-    readonly property real hatchPeriod: 10
-    readonly property real statsGap: 40
+    readonly property real hatchPeriod: Theme.spacingS + Theme.spacingXXS
+    readonly property real statsGap: Theme.spacingXL + Theme.spacingL
     // The cookie shapes draw into a texture this many times their size, which keeps their edges smooth.
     readonly property int shapeSupersampling: 4
 

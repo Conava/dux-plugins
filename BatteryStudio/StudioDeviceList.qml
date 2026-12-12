@@ -11,7 +11,7 @@ import "Contrast.js" as Contrast
 Item {
     id: root
 
-    property PlusMetrics metrics: null
+    property StudioMetrics metrics: null
     property var service: null
     property string layout: "bars"
     property string colorMode: "primary"
@@ -58,7 +58,7 @@ Item {
     }
 
     function accessibleName(device) {
-        const state = device.charging ? ", " + I18n.trFor("batteryPlus", "Charging", "device battery state") : device.low ? ", " + I18n.trFor("batteryPlus", "Low Battery", "device battery state") : "";
+        const state = device.charging ? ", " + I18n.trFor("batteryStudio", "Charging", "device battery state") : device.low ? ", " + I18n.trFor("batteryStudio", "Low Battery", "device battery state") : "";
         return device.name + ": " + root.percentText(device) + state;
     }
 
@@ -74,7 +74,7 @@ Item {
         easing.bezierCurve: Theme.expressiveCurves.expressiveSlowEffects
     }
 
-    component DeviceGlyph: PlusDeviceIcon {
+    component DeviceGlyph: StudioDeviceIcon {
         id: glyph
 
         required property var device
@@ -133,7 +133,7 @@ Item {
                     objectProp: "key"
                 }
 
-                delegate: PlusTile {
+                delegate: StudioTile {
                     id: tile
 
                     required property var modelData
@@ -169,7 +169,7 @@ Item {
                     objectProp: "key"
                 }
 
-                delegate: PlusTile {
+                delegate: StudioTile {
                     id: tile
 
                     required property var modelData
@@ -204,7 +204,7 @@ Item {
             pad: root.metrics.pad
             restRadius: Theme.groupedListOuterRadius
 
-            PlusChipFlow {
+            StudioChipFlow {
                 id: chipFlow
                 width: parent.width
                 model: ScriptModel {
@@ -212,7 +212,7 @@ Item {
                     objectProp: "key"
                 }
 
-                delegate: PlusChip {
+                delegate: StudioChip {
                     id: chip
 
                     metrics: root.metrics
@@ -290,7 +290,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Theme.spacingXS
 
-                            PlusLabel {
+                            StudioLabel {
                                 width: parent.width
                                 text: row.modelData.name
                                 font.pixelSize: root.metrics.labelFont
@@ -405,7 +405,7 @@ Item {
                     StyledText {
                         id: emptyText
                         anchors.verticalCenter: parent.verticalCenter
-                        text: I18n.trFor("batteryPlus", "No devices", "battery popout: no connected peripherals")
+                        text: I18n.trFor("batteryStudio", "No devices", "battery popout: no connected peripherals")
                         font.pixelSize: Theme.fontSizeSmall
                         color: Theme.onSurfaceVariant
                     }
@@ -528,7 +528,7 @@ Item {
                             size: root.metrics.icon
                         }
 
-                        PlusLabel {
+                        StudioLabel {
                             Layout.fillWidth: true
                             text: bar.modelData.name
                             font.pixelSize: root.metrics.labelFont

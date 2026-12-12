@@ -7,7 +7,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.DCommon.Common as DCommon
 
-PlusCard {
+StudioCard {
     id: root
 
     property bool active: false
@@ -32,7 +32,7 @@ PlusCard {
         const profile = profiles[index];
         if (profile === undefined || PowerProfileWatcher.applyProfile(profile))
             return;
-        ToastService.showError(I18n.trFor("batteryPlus", "Failed to set power profile"));
+        ToastService.showError(I18n.trFor("batteryStudio", "Failed to set power profile"));
     }
 
     function stepWithArrows(event, repeater) {
@@ -85,7 +85,7 @@ PlusCard {
                 anchors.right: chip.visible ? chip.left : parent.right
                 anchors.rightMargin: chip.visible ? Theme.spacingS : 0
                 anchors.verticalCenter: parent.verticalCenter
-                text: I18n.trFor("batteryPlus", "Power profile")
+                text: I18n.trFor("batteryStudio", "Power profile")
                 font.pixelSize: root.slider ? root.metrics.fontMedium : root.metrics.fontSmall
                 font.weight: Theme.fontWeightMedium
                 color: root.slider ? Theme.surfaceText : Theme.primary
@@ -135,7 +135,7 @@ PlusCard {
                     }))
             currentIndex: root.currentIndex
             Accessible.role: Accessible.Grouping
-            Accessible.name: I18n.trFor("batteryPlus", "Power profile")
+            Accessible.name: I18n.trFor("batteryStudio", "Power profile")
             onSelectionChanged: (index, selected) => {
                 if (selected)
                     root.choose(index);
@@ -150,7 +150,7 @@ PlusCard {
             id: circles
 
             Accessible.role: Accessible.Grouping
-            Accessible.name: I18n.trFor("batteryPlus", "Power profile")
+            Accessible.name: I18n.trFor("batteryStudio", "Power profile")
             LayoutMirroring.enabled: I18n.isRtl
             LayoutMirroring.childrenInherit: true
             Keys.onPressed: event => root.stepWithArrows(event, circleRepeater)
@@ -294,7 +294,7 @@ PlusCard {
 
             implicitHeight: thumb.height
             Accessible.role: Accessible.Grouping
-            Accessible.name: I18n.trFor("batteryPlus", "Power profile")
+            Accessible.name: I18n.trFor("batteryStudio", "Power profile")
             LayoutMirroring.enabled: I18n.isRtl
             LayoutMirroring.childrenInherit: true
             Keys.onPressed: event => root.stepWithArrows(event, sliderRepeater)

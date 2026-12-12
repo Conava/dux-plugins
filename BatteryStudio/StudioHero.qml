@@ -10,7 +10,7 @@ import "Contrast.js" as Contrast
 Item {
     id: root
 
-    property PlusMetrics metrics: null
+    property StudioMetrics metrics: null
     property var service: null
     // line, ring or card
     property string style: "ring"
@@ -36,7 +36,7 @@ Item {
     // At or above the limit the gauges show the plain level.
     readonly property bool limited: root.limit > 0 && root.limit < 100 && root.level < root.limit
     readonly property bool towardLimit: root.charging && root.limited
-    readonly property string status: root.towardLimit ? I18n.trFor("batteryPlus", "Charging to %1", "battery popout title while charging toward the charge limit, %1 is the limit like 80%").arg(Math.round(root.limit) + "%") : (root.source.status ?? "")
+    readonly property string status: root.towardLimit ? I18n.trFor("batteryStudio", "Charging to %1", "battery popout title while charging toward the charge limit, %1 is the limit like 80%").arg(Math.round(root.limit) + "%") : (root.source.status ?? "")
     readonly property string time: root.source.time ?? ""
     readonly property string timeLine: [root.time, root.source.rate ?? ""].filter(part => part !== "").join(" · ")
 
@@ -71,7 +71,7 @@ Item {
         }
     }
 
-    component HeroCard: PlusCard {
+    component HeroCard: StudioCard {
         metrics: root.metrics
         restRadius: Theme.cornerRadiusL
         topLeftRadius: root.topRadius
@@ -234,7 +234,7 @@ Item {
             buttonSize: actions.buttonSize
             iconColor: actions.inkFor ? actions.inkFor(editButton) : actions.iconColor
             stateColor: Theme.onSurfaceVariant
-            tooltipText: I18n.trFor("batteryPlus", "Widget settings", "battery popout button that opens the battery widget options")
+            tooltipText: I18n.trFor("batteryStudio", "Widget settings", "battery popout button that opens the battery widget options")
             onClicked: root.editRequested()
         }
 
@@ -245,7 +245,7 @@ Item {
             buttonSize: actions.buttonSize
             iconColor: actions.inkFor ? actions.inkFor(settingsButton) : actions.iconColor
             stateColor: Theme.onSurfaceVariant
-            tooltipText: I18n.trFor("batteryPlus", "Settings")
+            tooltipText: I18n.trFor("batteryStudio", "Settings")
             onClicked: root.settingsRequested()
         }
     }
@@ -502,7 +502,7 @@ Item {
                                     color: root.accent
                                 }
 
-                                PlusLabel {
+                                StudioLabel {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: parent.width - Theme.iconSizeMedium - parent.spacing
                                     text: fact.modelData.value

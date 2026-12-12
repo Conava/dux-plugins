@@ -19,7 +19,7 @@ SettingsReorderList {
     readonly property var rows: BatteryDevices.editorRows(saved, devices)
     readonly property var emptyRow: BatteryDevices.editorRow("", null, null)
     property string expandedId: ""
-    readonly property string lowOnlyLabel: I18n.trFor("batteryPlus", "Only when low", "battery bar widget: show the entry only at or below the low threshold")
+    readonly property string lowOnlyLabel: I18n.trFor("batteryStudio", "Only when low", "battery bar widget: show the entry only at or below the low threshold")
 
     signal entriesEdited(var entries)
 
@@ -60,8 +60,8 @@ SettingsReorderList {
 
         reorderList: root
         clickable: true
-        title: system ? (root.systemAvailable ? I18n.trFor("batteryPlus", "Battery", "battery bar widget: the laptop battery entry") : I18n.trFor("batteryPlus", "Power supply", "battery bar widget: power icon entry on a desktop without battery")) : entry.name || I18n.trFor("batteryPlus", "Device", "battery bar widget: peripheral without a name")
-        subtitle: entry.present ? "" : I18n.trFor("batteryPlus", "Not connected", "battery bar widget: saved device that is not connected")
+        title: system ? (root.systemAvailable ? I18n.trFor("batteryStudio", "Battery", "battery bar widget: the laptop battery entry") : I18n.trFor("batteryStudio", "Power supply", "battery bar widget: power icon entry on a desktop without battery")) : entry.name || I18n.trFor("batteryStudio", "Device", "battery bar widget: peripheral without a name")
+        subtitle: entry.present ? "" : I18n.trFor("batteryStudio", "Not connected", "battery bar widget: saved device that is not connected")
         iconName: system ? (root.systemAvailable ? root.systemIcon : "power") : (entry.iconName || "devices_other")
         iconColor: entry.present ? Theme.primary : Theme.onSurfaceVariant
         titleColor: entry.present ? contentColor : supportingContentColor
@@ -97,12 +97,12 @@ SettingsReorderList {
 
                 PartToggle {
                     key: "icon"
-                    text: I18n.trFor("batteryPlus", "Show icon", "battery bar widget: show the device glyph")
+                    text: I18n.trFor("batteryStudio", "Show icon", "battery bar widget: show the device glyph")
                 }
 
                 PartToggle {
                     key: "percent"
-                    text: I18n.trFor("batteryPlus", "Show percentage", "battery bar widget: show the charge number")
+                    text: I18n.trFor("batteryStudio", "Show percentage", "battery bar widget: show the charge number")
                 }
 
                 PartToggle {
@@ -114,7 +114,7 @@ SettingsReorderList {
                     visible: !row.entry.present
                     width: parent.width
                     paintBackground: false
-                    title: I18n.trFor("batteryPlus", "Remove", "battery bar widget: forget a saved device")
+                    title: I18n.trFor("batteryStudio", "Remove", "battery bar widget: forget a saved device")
                     iconName: "delete"
                     iconColor: Theme.error
                     titleColor: Theme.error

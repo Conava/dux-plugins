@@ -16,27 +16,23 @@ Item {
     property real thickness: 14
     property bool vertical: false
     property bool showNumber: true
-    property bool showBolt: true
     property string meterStyle: "solid"
-    // A bar battery color mode ("primary", "theme", "lowcharging", "level"), or "accent": the accent, red when low.
-    property string colorMode: "accent"
+    // A bar battery color mode: "primary", "theme", "lowcharging" or "level".
+    property string colorMode: "primary"
     property color neutralColor: Theme.isLightColor(Theme.primary) === Theme.isLightColor(Theme.surface) ? Theme.surfaceText : Theme.primary
     property real maxDiameter: 0
     // Longest side the solid body may take; the thickness shrinks to fit.
     property real maxLength: 0
-    property bool hovered: false
     property color colorOverride: "transparent"
     // One number in a single readable color over the whole solid body.
     property bool singleTextColor: false
 
-    readonly property bool outlined: root.meterStyle === "outline"
-    readonly property bool ring: root.meterStyle === "ring"
     // Duo: an open arc around the network glyph, signal dots in the gap.
     readonly property bool duo: root.meterStyle === "duo"
     // Arc: the same open arc as duo, without the network face; vertical picks which side the opening is on.
     readonly property bool arc: root.meterStyle === "arc"
-    readonly property bool circular: root.ring || root.duo || root.arc
-    readonly property bool singleText: root.singleTextColor && !root.outlined && !root.circular
+    readonly property bool circular: root.duo || root.arc
+    readonly property bool singleText: root.singleTextColor && !root.circular
     readonly property real arcStart: root.duo ? 150 : root.arc ? (root.vertical ? 150 : 60) : -90
     readonly property real arcSpan: root.duo || root.arc ? 240 : 360
     readonly property real chargeTarget: (root.service?.scaleToChargeLimit ?? true) ? 100 : Math.max(root.level, Math.min(100, root.service.chargeLimit))
@@ -56,18 +52,14 @@ Item {
             return root.colorOverride;
         if (!root.batteryAvailable)
             return Theme.onSurface_38;
-        if (root.colorMode === "accent")
-            return root.lowState ? Theme.error : root.neutralColor;
         return root.service.colorFor(root.colorMode, root.service.level, root.charging, root.neutralColor, root.service.pluggedIn);
     }
-    readonly property color dimColor: Theme.withAlpha(root.fillColor, root.hovered ? 0.6 : 0.48)
+    readonly property color dimColor: Theme.withAlpha(root.fillColor, 0.48)
     readonly property color trackColor: {
         if (root.duo)
-            return Theme.withAlpha(root.fillColor, root.hovered ? 0.3 : 0.16);
-        if (root.ring || root.arc)
-            return Theme.withAlpha(root.fillColor, root.hovered ? 0.4 : 0.26);
-        if (root.outlined)
-            return root.hovered ? Theme.onSurface_12 : "transparent";
+            return Theme.withAlpha(root.fillColor, 0.16);
+        if (root.arc)
+            return Theme.withAlpha(root.fillColor, 0.26);
         if (root.singleText)
             return Theme.withAlpha(root.fillColor, 0.5);
         return root.dimColor;
@@ -80,10 +72,8 @@ Item {
     readonly property color singleInkColor: Contrast.readableOn(root.fillColor, [Theme.surface, Theme.surfaceText])
     readonly property int glyphWeight: Theme.fontWeight
     readonly property string numberText: Math.round(root.level).toString()
-    readonly property bool boltVisible: root.charging && root.showBolt && !root.duo
+    readonly property bool boltVisible: root.charging && !root.duo
     readonly property bool numberInside: !root.vertical && root.showNumber && root.batteryAvailable
-    readonly property bool ringNumberVisible: root.ring && root.showNumber && !root.boltVisible && root.batteryAvailable
-    readonly property real strokeWidth: root.outlined ? 1.5 * root.unit : 0
     readonly property real textCanvasLeft: 1.5 * root.unit
     readonly property real textCanvasWidth: root.bodyLength - root.textCanvasLeft - 1.5 * root.unit
     readonly property real textNeed: fitMetrics.advanceWidth
@@ -316,16 +306,6 @@ Item {
         }
     }
 
-    NumericText {
-        visible: root.ringNumberVisible
-        x: (root.width - width) / 2
-        y: root.textBaseline - baselineOffset
-        text: root.numberText
-        color: Theme.surfaceText
-        font.weight: root.glyphWeight
-        font.pixelSize: Math.max(1, root.textSize)
-    }
-
     Rectangle {
         id: cap
 
@@ -335,7 +315,7 @@ Item {
         height: root.vertical ? root.capBreadth : root.capSpan
         radius: root.capBreadth / 2
         visible: !root.circular && (root.vertical || !root.boltVisible)
-        color: root.outlined ? root.fillColor : root.singleText ? root.trackColor : root.dimColor
+        color: root.singleText ? root.trackColor : root.dimColor
     }
 
     Rectangle {
@@ -348,19 +328,15 @@ Item {
         radius: 4 * root.unit
         visible: !root.circular
         color: root.trackColor
-        border.width: root.strokeWidth
-        border.color: root.fillColor
     }
 
     Item {
         id: interior
 
-        readonly property real cornerRadius: Math.max(0, frame.radius - root.strokeWidth)
-
-        x: Math.ceil(frame.x + root.strokeWidth)
-        y: Math.ceil(frame.y + root.strokeWidth)
-        width: Math.floor(frame.x + frame.width - root.strokeWidth) - x
-        height: Math.floor(frame.y + frame.height - root.strokeWidth) - y
+        x: frame.x
+        y: frame.y
+        width: frame.width
+        height: frame.height
         visible: !root.circular
 
         // A scissor clip over a full-size rounded rectangle keeps the leading end rounded without an offscreen pass.
@@ -378,8 +354,8 @@ Item {
                 y: -fill.y
                 width: interior.width
                 height: interior.height
-                radius: interior.cornerRadius
-                color: root.outlined ? Theme.withAlpha(root.fillColor, 0.32) : root.fillColor
+                radius: frame.radius
+                color: root.fillColor
             }
 
             Behavior on width {
@@ -432,7 +408,7 @@ Item {
         width: fill.width
         height: fill.height
         clip: true
-        visible: root.numberInside && !root.outlined && !root.circular && !root.singleText
+        visible: root.numberInside && !root.circular && !root.singleText
 
         Glyphs {
             x: -parent.x

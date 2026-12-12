@@ -139,7 +139,7 @@ PluginComponent {
     }
 
     readonly property string accessibleName: renderEntries.map(item => {
-        const label = item.kind === "system" ? I18n.trFor("batteryPlus", "Battery", "battery bar widget: the laptop battery entry") : service.devices.find(dev => dev.key === item.id)?.name ?? "";
+        const label = item.kind === "system" ? I18n.trFor("batteryStudio", "Battery", "battery bar widget: the laptop battery entry") : service.devices.find(dev => dev.key === item.id)?.name ?? "";
         return item.unknown ? label : `${label} ${item.percentage}%`;
     }).join(", ")
 
@@ -229,12 +229,12 @@ PluginComponent {
         if (PowerProfileWatcher.available)
             PowerProfileWatcher.cycleProfile();
         else
-            ToastService.showError(I18n.trFor("batteryPlus", "power-profiles-daemon not available"));
+            ToastService.showError(I18n.trFor("batteryStudio", "power-profiles-daemon not available"));
     }
 
     popoutWidth: Math.min(Theme.iconButtonSize * 11, (parentScreen?.width ?? Screen.width) - Theme.spacingL * 2)
     popoutContent: Component {
-        PlusPopout {
+        StudioPopout {
             service: root.service
             options: root.options
             maxHeight: Math.max(0, (root.parentScreen?.height ?? Screen.height) - root.barThickness - Theme.spacingXL * 2 - PopoutMetrics.contentPadding * 2)
@@ -319,7 +319,7 @@ PluginComponent {
                         horizontalItemAlignment: Grid.AlignHCenter
                         verticalItemAlignment: Grid.AlignVCenter
 
-                        PlusSeparator {
+                        StudioSeparator {
                             visible: slot.showSeparator
                             dot: root.batterySeparator !== "line"
                             vertical: root.isVertical
@@ -327,7 +327,7 @@ PluginComponent {
 
                         Grid {
                             columns: root.isVertical ? 1 : slot.partColumns
-                            spacing: root.isVertical ? 1 : (root.noBackground ? 1 : 2)
+                            spacing: root.isVertical || root.noBackground ? Theme.spacingXXS / 2 : Theme.spacingXXS
                             horizontalItemAlignment: Grid.AlignHCenter
                             verticalItemAlignment: Grid.AlignVCenter
 
@@ -345,7 +345,7 @@ PluginComponent {
                             Loader {
                                 active: slot.systemMeter
                                 visible: active
-                                sourceComponent: PlusMeter {
+                                sourceComponent: StudioMeter {
                                     service: root.service
                                     meterStyle: root.meterStyle
                                     vertical: root.batteryDirection === "vertical"
@@ -364,7 +364,7 @@ PluginComponent {
                             Loader {
                                 active: !slot.isSystem && slot.modelData.entry.icon
                                 visible: active
-                                sourceComponent: PlusDeviceIcon {
+                                sourceComponent: StudioDeviceIcon {
                                     iconName: slot.modelData.iconName
                                     size: root.glyphSize
                                     color: slot.iconColor

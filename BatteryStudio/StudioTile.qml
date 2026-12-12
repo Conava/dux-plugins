@@ -5,7 +5,7 @@ import qs.DCommon.Widgets
 DCard {
     id: tile
 
-    property PlusMetrics metrics: null
+    property StudioMetrics metrics: null
     property string label: ""
     property string value: ""
     property color valueColor: Theme.surfaceText

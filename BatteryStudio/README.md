@@ -1,6 +1,6 @@
-# Battery Plus
+# Battery Studio
 
-[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FConava%2Fdux-plugins%2Fmaster%2FBatteryPlus%2Fplugin.json&query=%24.version&label=version)](https://github.com/Conava/dux-plugins/commits/master/BatteryPlus)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FConava%2Fdux-plugins%2Fmaster%2FBatteryStudio%2Fplugin.json&query=%24.version&label=version)](https://github.com/Conava/dux-plugins/commits/master/BatteryStudio)
 [![Dux Shell](https://img.shields.io/badge/Dux%20Shell-2.2%2B-blue)](https://github.com/duxlabs-dev/dux-shell)
 [![License](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
 
@@ -15,7 +15,7 @@ It brings back the full set of options of the redesigned battery widget of [Dux 
 
 Bar widget:
 
-- Four battery styles: icon, solid, circle and duo. Icon, solid and circle can be horizontal or vertical.
+- Four battery styles: icon, solid, circle and duo. Icon, solid and circle can be horizontal or vertical. Duo shows the network status inside the battery arc.
 - The system battery and any connected device (such as a mouse, keyboard or headset) as entries, separated by a gap, a line or a dot.
 - Reorder the entries and set options for each one: show the icon, show the percentage, show only when low. The system battery can also show the remaining time and the charge or discharge rate.
 - Percentage and remaining time can be limited to when the battery is discharging.
@@ -33,10 +33,10 @@ Popout:
 
 ## Installation
 
-Battery Plus requires Dux Shell 2.2 or newer.
+Battery Studio requires Dux Shell 2.2 or newer.
 It has no other dependencies, except [power-profiles-daemon](https://gitlab.freedesktop.org/upower/power-profiles-daemon) for the power profile: without it the popout shows no profile controls and right click shows an error message.
 
-Install the plugin from Settings > Plugins, or by hand as described in the [README of this repository](../README.md#installation) (folder `BatteryPlus`, id `batteryPlus`).
+Install the plugin from Settings > Plugins, or by hand as described in the [README of this repository](../README.md#installation) (folder `BatteryStudio`, id `batteryStudio`).
 Enable the plugin and add it to a bar.
 
 All settings are on the settings page of the plugin.

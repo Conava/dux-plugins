@@ -22,7 +22,7 @@ Item {
 
     readonly property bool active: parentPopout?.shouldBeVisible ?? false
     readonly property bool showEdit: true
-    readonly property PlusMetrics metrics: popoutMetrics
+    readonly property StudioMetrics metrics: popoutMetrics
 
     readonly property var opt: root.options ?? Options.DEFAULTS
     readonly property bool batteryAvailable: root.service?.batteryAvailable ?? false
@@ -40,7 +40,7 @@ Item {
         if (isFinite(health) && health > 0)
             values.push({
                 key: "health",
-                label: I18n.trFor("batteryPlus", "Health"),
+                label: I18n.trFor("batteryStudio", "Health"),
                 value: root.formatPercent(health),
                 icon: "ecg_heart",
                 ratio: health / 100,
@@ -50,7 +50,7 @@ Item {
         if (temperature > 0)
             values.push({
                 key: "temperature",
-                label: I18n.trFor("batteryPlus", "Temperature", "battery temperature"),
+                label: I18n.trFor("batteryStudio", "Temperature", "battery temperature"),
                 value: Math.round(temperature) + "°C",
                 icon: "device_thermostat",
                 ratio: -1,
@@ -60,7 +60,7 @@ Item {
         if (capacity > 0)
             values.push({
                 key: "capacity",
-                label: I18n.trFor("batteryPlus", "Capacity", "battery energy capacity stat label"),
+                label: I18n.trFor("batteryStudio", "Capacity", "battery energy capacity stat label"),
                 value: root.formatCapacity(capacity),
                 icon: "battery_full",
                 ratio: -1,
@@ -69,7 +69,7 @@ Item {
         if (root.powerRate(true) !== "")
             values.push({
                 key: "power",
-                label: I18n.trFor("batteryPlus", "Power", "battery stat label, charge or discharge rate in watts"),
+                label: I18n.trFor("batteryStudio", "Power", "battery stat label, charge or discharge rate in watts"),
                 value: root.powerRate(true),
                 reserve: "+88.8 W",
                 icon: "electrical_services",
@@ -133,7 +133,7 @@ Item {
             return {};
         return {
             status: device.name,
-            time: device.charging ? I18n.trFor("batteryPlus", "Charging", "battery status") : device.low ? I18n.trFor("batteryPlus", "Low Battery", "device battery state") : "",
+            time: device.charging ? I18n.trFor("batteryStudio", "Charging", "battery status") : device.low ? I18n.trFor("batteryStudio", "Low Battery", "device battery state") : "",
             percentage: device.percentage,
             unknown: device.unknown,
             charging: device.charging,
@@ -161,7 +161,7 @@ Item {
     LayoutMirroring.enabled: I18n.isRtl
     LayoutMirroring.childrenInherit: true
 
-    PlusMetrics {
+    StudioMetrics {
         id: popoutMetrics
         compact: root.opt.batteryPopoutCompact
         colorMode: root.opt.batteryPopoutColor
@@ -212,7 +212,7 @@ Item {
     }
 
     function openWidgetSettings() {
-        PopoutService.openSettingsWithTab(SettingsTabs.pluginPrefix + "batteryPlus");
+        PopoutService.openSettingsWithTab(SettingsTabs.pluginPrefix + "batteryStudio");
         root.dismiss();
     }
 
@@ -228,7 +228,7 @@ Item {
     }
 
     function formatCapacity(value) {
-        return value > 0 ? value.toFixed(1) + " Wh" : I18n.trFor("batteryPlus", "Unknown");
+        return value > 0 ? value.toFixed(1) + " Wh" : I18n.trFor("batteryStudio", "Unknown");
     }
 
     // "" when the battery gives no usable estimate.
@@ -251,20 +251,20 @@ Item {
         const values = [];
         if (device.healthSupported && device.healthPercentage > 0)
             values.push({
-                label: I18n.trFor("batteryPlus", "Health"),
+                label: I18n.trFor("batteryStudio", "Health"),
                 value: root.formatPercent(device.healthPercentage),
                 color: device.healthPercentage < 80 ? Theme.error : Theme.onSurface
             });
         if (device.energyCapacity > 0)
             values.push({
-                label: I18n.trFor("batteryPlus", "Capacity"),
+                label: I18n.trFor("batteryStudio", "Capacity"),
                 value: root.formatCapacity(device.energyCapacity),
                 color: Theme.onSurface
             });
         const time = root.deviceTime(device);
         if (time !== "")
             values.push({
-                label: device.state === UPowerDeviceState.Charging ? I18n.trFor("batteryPlus", "To Full") : I18n.trFor("batteryPlus", "Left"),
+                label: device.state === UPowerDeviceState.Charging ? I18n.trFor("batteryStudio", "To Full") : I18n.trFor("batteryStudio", "Left"),
                 value: time,
                 color: Theme.onSurface
             });
@@ -313,15 +313,15 @@ Item {
                     iconColor: Theme.onErrorContainer
                     titleColor: Theme.onErrorContainer
                     subtitleColor: Theme.onErrorContainer
-                    title: I18n.trFor("batteryPlus", "Power Profile Degradation")
+                    title: I18n.trFor("batteryStudio", "Power Profile Degradation")
                     subtitle: {
                         if (typeof PowerProfiles === "undefined")
                             return "";
                         switch (PowerProfiles.degradationReason) {
                         case PerformanceDegradationReason.LapDetected:
-                            return I18n.trFor("batteryPlus", "Lap detected", "reason for reduced power profile performance");
+                            return I18n.trFor("batteryStudio", "Lap detected", "reason for reduced power profile performance");
                         case PerformanceDegradationReason.HighTemperature:
-                            return I18n.trFor("batteryPlus", "High temperature", "reason for reduced power profile performance");
+                            return I18n.trFor("batteryStudio", "High temperature", "reason for reduced power profile performance");
                         default:
                             return "";
                         }
@@ -329,7 +329,7 @@ Item {
                 }
             }
 
-            PlusCard {
+            StudioCard {
                 id: stack
 
                 metrics: root.metrics
@@ -344,7 +344,7 @@ Item {
                     width: parent.width
                     spacing: root.metrics.sectionGap
 
-                    PlusHero {
+                    StudioHero {
                         width: parent.width
                         visible: root.hasHero
                         metrics: root.metrics
@@ -369,7 +369,7 @@ Item {
                         spacing: root.metrics.sectionGap
                         visible: root.showGroup
 
-                        PlusPowerProfile {
+                        StudioPowerProfile {
                             visible: root.showPower
                             metrics: root.metrics
                             style: root.opt.batteryPopoutPowerStyle
@@ -381,7 +381,7 @@ Item {
                             bottomRightRadius: bottomLeftRadius
                         }
 
-                        PlusStats {
+                        StudioStats {
                             width: parent.width
                             metrics: root.metrics
                             layout: root.opt.batteryPopoutDetailsLayout
@@ -398,7 +398,7 @@ Item {
             DCollapsibleSection {
                 width: parent.width
                 visible: root.multipleBatteries && root.showBattery
-                title: I18n.trFor("batteryPlus", "Individual Batteries")
+                title: I18n.trFor("batteryStudio", "Individual Batteries")
 
                 Column {
                     width: parent.width
@@ -432,7 +432,7 @@ Item {
 
                                         StyledText {
                                             width: parent.width
-                                            text: deviceCard.modelData.model || I18n.trFor("batteryPlus", "Battery %1", "fallback battery device name, %1 is the battery number").arg(deviceCard.index + 1)
+                                            text: deviceCard.modelData.model || I18n.trFor("batteryStudio", "Battery %1", "fallback battery device name, %1 is the battery number").arg(deviceCard.index + 1)
                                             font.pixelSize: Theme.fontSizeMedium
                                             font.weight: Theme.fontWeightMedium
                                             color: Theme.onSurface
@@ -492,7 +492,7 @@ Item {
                 }
             }
 
-            PlusDeviceList {
+            StudioDeviceList {
                 width: parent.width
                 visible: root.showDevices
                 metrics: root.metrics
@@ -505,7 +505,7 @@ Item {
             StyledText {
                 width: parent.width
                 visible: !root.hasHero && !PowerProfileWatcher.available && !root.showDevices
-                text: I18n.trFor("batteryPlus", "power-profiles-daemon not available")
+                text: I18n.trFor("batteryStudio", "power-profiles-daemon not available")
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.onSurfaceVariant
                 wrapMode: Text.WordWrap
@@ -522,7 +522,7 @@ Item {
 
                     DButton {
                         variant: "text"
-                        text: I18n.trFor("batteryPlus", "Settings", "battery popout button that opens the battery settings page")
+                        text: I18n.trFor("batteryStudio", "Settings", "battery popout button that opens the battery settings page")
                         buttonHeight: root.metrics.button
                         onClicked: root.openSettings()
                     }
@@ -531,7 +531,7 @@ Item {
                         visible: root.showEdit
                         anchors.verticalCenter: parent.verticalCenter
                         iconName: "edit"
-                        tooltipText: I18n.trFor("batteryPlus", "Widget settings", "battery popout button that opens the battery widget options")
+                        tooltipText: I18n.trFor("batteryStudio", "Widget settings", "battery popout button that opens the battery widget options")
                         onClicked: root.openWidgetSettings()
                     }
                 }
