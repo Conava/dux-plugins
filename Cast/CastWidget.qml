@@ -258,7 +258,7 @@ PluginComponent {
                 NumberAnimation {
                     duration: Theme.mediumDuration
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theme.expressiveCurves.emphasizedDecel
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
                 }
             }
 

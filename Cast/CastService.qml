@@ -1815,8 +1815,11 @@ fi`
                     queueFolder = "";
                     queueFromLibrary = false;
                 }
-                if ((next?.phase ?? "") !== (session?.phase ?? ""))
-                    note(next ? next.kind + " " + next.phase + " on " + next.name : "cast ended");
+                if ((next?.phase ?? "") !== (session?.phase ?? "")) {
+                    // The first state of a start carries only device and phase.
+                    const where = next ? (next.name ?? (msg.devices ?? devices).find(d => d.id === next.device)?.name ?? next.device) : "";
+                    note(next ? [next.kind, next.phase, "on " + where].filter(Boolean).join(" ") : "cast ended");
+                }
                 devices = msg.devices ?? [];
                 noCast = msg.noCast ?? [];
                 rememberDevices(devices);
