@@ -1,6 +1,5 @@
 # dux-plugins
 
-[![Dux Shell](https://img.shields.io/badge/Dux%20Shell-2.0%2B-blue)](https://github.com/duxlabs-dev/dux-shell)
 [![Check](https://github.com/Conava/dux-plugins/actions/workflows/check.yml/badge.svg)](https://github.com/Conava/dux-plugins/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
