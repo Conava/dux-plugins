@@ -14,7 +14,7 @@ Plugins for [Dux Shell](https://github.com/duxlabs-dev/dux-shell). 🦆
 | Plugin | Description | Registry |
 |---|---|---|
 | [Cast](Cast) | Mirror your screen to Chromecast, Google TV and AirPlay devices, and play files, music, playlists, slideshows and links on Chromecast. | [Thumbs up here](https://github.com/duxlabs-dev/dux-plugin-registry/issues/1089) |
-| [Battery Studio](BatteryStudio) | A battery bar widget and popout with many styles and options for the system battery and connected devices | Coming soon |
+| [Battery Studio](BatteryStudio) | A battery bar widget and popout with many styles and options for the system battery and connected devices | [Thumbs up here](https://github.com/duxlabs-dev/dux-plugin-registry/pull/1288) |
 
 Check each plugin's README for screenshots, dependencies and settings.
 
