@@ -2333,11 +2333,11 @@ fi`
         }
     }
 
-    // FileMenu here and in the show picker: an in-window menu with dividers,
+    // DMenu here and in the show picker: an in-window menu with dividers,
     // which DDropdown doesn't have.
     // Right-click actions on a show item: show it now, right after the current
     // one, at the end, or take it out. Moves reach a running show right away.
-    component ItemMenu: FileMenu {
+    component ItemMenu: DMenu {
         id: itemMenu
 
         property var player: null
@@ -2354,7 +2354,7 @@ fi`
             openAt(x, y);
         }
 
-        FileMenuItem {
+        DMenuItem {
             iconName: "play_arrow"
             text: itemMenu.photo ? I18n.trFor("cast", "Show now") : I18n.trFor("cast", "Play now")
             enabled: !!itemMenu.player?.device && !(itemMenu.item?.missing ?? true) && itemMenu.index !== itemMenu.player.deviceIndex
@@ -2364,7 +2364,7 @@ fi`
             }
         }
 
-        FileMenuItem {
+        DMenuItem {
             iconName: "queue_play_next"
             text: itemMenu.photo ? I18n.trFor("cast", "Show next") : I18n.trFor("cast", "Play next")
             enabled: itemMenu.index !== itemMenu.after && itemMenu.index !== itemMenu.after + 1
@@ -2374,7 +2374,7 @@ fi`
             }
         }
 
-        FileMenuItem {
+        DMenuItem {
             iconName: "low_priority"
             text: itemMenu.photo ? I18n.trFor("cast", "Show last") : I18n.trFor("cast", "Play last")
             enabled: itemMenu.index < itemMenu.count - 1
@@ -2384,9 +2384,9 @@ fi`
             }
         }
 
-        FileMenuDivider {}
+        DMenuDivider {}
 
-        FileMenuItem {
+        DMenuItem {
             iconName: "delete"
             danger: true
             text: I18n.trFor("cast", "Remove from the show")
@@ -2669,7 +2669,7 @@ fi`
                         onClicked: showMenu.open()
 
                         // The playing show, the open one and the recent ones, then a new one.
-                        FileMenu {
+                        DMenu {
                             id: showMenu
                             y: showButton.height + Theme.spacingXS
                             width: Math.max(showButton.width, Math.round(Theme.fontSizeMedium * 20))
@@ -2677,7 +2677,7 @@ fi`
                             Repeater {
                                 model: win.service.showChoices
 
-                                FileMenuItem {
+                                DMenuItem {
                                     required property var modelData
 
                                     iconName: modelData.id === win.service.playingShowId && win.service.queueFromLibrary && win.service.isMedia ? "cast" : "video_library"
@@ -2690,9 +2690,9 @@ fi`
                                 }
                             }
 
-                            FileMenuDivider {}
+                            DMenuDivider {}
 
-                            FileMenuItem {
+                            DMenuItem {
                                 iconName: "add"
                                 text: I18n.trFor("cast", "Start New Show")
                                 onClicked: {

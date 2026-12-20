@@ -2,7 +2,7 @@
     "id": "cast",
     "name": "Cast",
     "description": "Mirror your screen to Chromecast, Google TV and AirPlay devices, and play files, music, playlists, slideshows and links on Chromecast",
-    "version": "0.2.4",
+    "version": "0.2.5",
     "author": "Marlon Kranz",
     "type": "composite",
     "capabilities": ["daemon", "dankbar-widget", "control-center"],
@@ -12,7 +12,7 @@
         "widget": "./CastWidget.qml"
     },
     "settings": "./Settings.qml",
-    "requires_dms": ">=2.0.0",
+    "requires_dms": ">=2.2.0",
     "dependencies": ["cast-helper"],
     "permissions": ["settings_read", "settings_write", "process", "network"]
 }
