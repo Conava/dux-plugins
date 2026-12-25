@@ -41,7 +41,7 @@ PluginComponent {
     property string aurHelper: "yay"
     property bool aurFound: false
     // The helper release the download command installs; it has to speak helperProtocol.
-    readonly property string helperRelease: "v0.3.0"
+    readonly property string helperRelease: "v0.3.1"
     // Downloads that release and installs it only if it matches its SHA256SUMS.
     readonly property string helperDownloadCommand: {
         const base = "https://github.com/Conava/cast-helper/releases/download/" + helperRelease;
@@ -926,7 +926,12 @@ mkdir -p "\${1%/*}"
     echo
     echo "## GPU"
     lspci -k | grep -iA3 -E 'vga|3d controller|display controller' | cut -c1-120
+    echo "Render node vendors:"
+    grep -H . /sys/class/drm/renderD*/device/vendor
     gst-inspect-1.0 va | grep -i enc
+    echo "LIBVA_DRIVERS_PATH: $LIBVA_DRIVERS_PATH"
+    echo "VA drivers:"
+    (IFS=:; for d in \${LIBVA_DRIVERS_PATH:-/usr/lib/dri:/usr/lib64/dri:/usr/lib/x86_64-linux-gnu/dri:/run/opengl-driver/lib/dri}; do realpath -e -- "$d"; done) 2>/dev/null | sort -u | while read -r d; do ls "$d"/*_drv_video.so; done 2>/dev/null
     journalctl -k -p err --since -1d --no-pager | grep -iE 'gpu|drm|i915|xe |nouveau|nvidia' | tail -n 20
     echo
     echo "## Network"
@@ -967,9 +972,13 @@ mkdir -p "\${1%/*}"
         return bars.concat(["Control Center: " + (SettingsData.controlCenterWidgets ?? []).some(isCast)]);
     }
 
+    function reportDependency(d) {
+        const notes = [d.required ? "required" : "", d.installed ? "installed" : "", d.reason ?? "", d.driver ? "driver " + d.driver : ""].filter(n => n);
+        return d.package + (notes.length > 0 ? " (" + notes.join(", ") + ")" : "");
+    }
+
     // What the plugin knows; the rest comes from reportScript.
     function reportState() {
-        const statusOf = d => d.package + (d.required ? " (required)" : "");
         return ["# Cast report", "",
             "Plugin: " + (pluginService?.availablePlugins?.[pluginId]?.version ?? "?"),
             "Load error: " + JSON.stringify(pluginService?.pluginLoadErrors?.[pluginId] ?? null),
@@ -978,7 +987,7 @@ mkdir -p "\${1%/*}"
             "Detailed logging: " + detailedLogging,
             "Distro family: " + distro,
             "Setup needed: " + setupNeeded,
-            "Missing packages: " + (deps.filter(d => !d.present).map(statusOf).join(", ") || "none"),
+            "Missing packages: " + (deps.filter(d => !d.present).map(d => reportDependency(d)).join(", ") || "none"),
             "Firewall: " + (firewall || "not checked") + (firewallZone ? " (zone " + firewallZone + ")" : ""),
             "Firewall rules: " + (firewallRules ? (firewallOpen ? "readable, ports open" : "readable, ports not open") : "not readable"),
             "Firewall kept by a port change: " + ((pluginData.firewallConfirmed ?? "") === firewallKey),
@@ -1355,9 +1364,53 @@ mkdir -p "\${1%/*}"
         return (features ?? []).map(f => featureText(f)).join(", ");
     }
 
-    // Package names on this distro for dependency ids; one package can cover several ids.
-    function packagesFor(ids) {
-        const names = (ids ?? []).map(id => deps.find(d => d.id === id)?.package ?? id);
+    // The check's entries for ids. An error or queue entry's own deps are newer
+    // and replace what the check said about installed, reason and driver.
+    function dependencyInfo(ids, eventDeps) {
+        return (ids ?? []).map(id => {
+            const dep = Object.assign({
+                "id": id,
+                "package": id
+            }, deps.find(d => d.id === id));
+            if (!eventDeps)
+                return dep;
+            delete dep.installed;
+            delete dep.reason;
+            delete dep.driver;
+            return Object.assign(dep, eventDeps.find(d => d.id === id));
+        });
+    }
+
+    // Nothing to install or run; a distro hint can still fix a missing encoder.
+    function unfixable(dep) {
+        return !!dep.installed && dep.reason !== "intelDriver" && (dep.reason === "nvidiaOnly" || !dep.hint);
+    }
+
+    // One unfixable package keeps the feature off, whatever else gets installed.
+    function blocked(ids, eventDeps) {
+        return dependencyInfo(ids, eventDeps).some(d => unfixable(d));
+    }
+
+    // Why an installed package can't be used, "" where installing its driver says
+    // it all. brief leaves out what to do.
+    function vaText(dep, brief) {
+        switch (dep.reason) {
+        case "intelDriver":
+            if (dep.driver)
+                return "";
+            const missing = I18n.trFor("cast", "Intel's video driver is missing");
+            return brief || dep.hint ? missing : missing + "\n" + I18n.trFor("cast", "Install Intel's VA-API driver");
+        case "nvidiaOnly":
+            return brief ? I18n.trFor("cast", "NVIDIA GPUs aren't supported yet") : I18n.trFor("cast", "NVIDIA support is planned, but not available in this version of cast-helper. Update it or check GitHub for the status");
+        default:
+            return brief || dep.hint ? I18n.trFor("cast", "Your GPU driver can't encode H.264 or HEVC") : I18n.trFor("cast", "Your GPU driver can't encode H.264 or HEVC. Check that its VA-API driver is up to date");
+        }
+    }
+
+    // What to install on this distro for dependency ids; one package can cover
+    // several ids, and an installed one only needs its driver, if any.
+    function packagesFor(ids, eventDeps) {
+        const names = dependencyInfo(ids, eventDeps).map(d => d.installed ? d.driver : d.package).filter(n => n);
         return names.filter((n, i) => names.indexOf(n) === i);
     }
 
@@ -1365,9 +1418,9 @@ mkdir -p "\${1%/*}"
     // the rest (NixOS, Gentoo, Void, …), whose users know their package manager.
     readonly property bool knownDistro: ["arch", "debian", "fedora", "opensuse"].includes(distro) && !systemTools.includes("immutable")
 
-    function installCommand(ids) {
-        const packages = packagesFor((ids ?? []).filter(id => !deps.find(d => d.id === id)?.manual));
-        if (packages.length === 0)
+    function installCommand(ids, eventDeps) {
+        const packages = packagesFor((ids ?? []).filter(id => !deps.find(d => d.id === id)?.manual), eventDeps);
+        if (packages.length === 0 || blocked(ids, eventDeps))
             return "";
         const install = {
             "arch": ["sudo", "pacman", "-S", "--needed"],
@@ -1566,7 +1619,7 @@ fi`
         switch (hint) {
         case "rpmfusionVA":
             return {
-                "text": I18n.trFor("cast", "Hardware video encoding needs Mesa from RPM Fusion"),
+                "text": I18n.trFor("cast", "Hardware video encoding needs the drivers from RPM Fusion"),
                 "commands": [
                     {
                         "label": "AMD",
@@ -1640,21 +1693,51 @@ fi`
         return I18n.trFor("cast", "%1 requires additional packages").arg(featureText(feature));
     }
 
-    function missingHint(ids) {
-        return I18n.trFor("cast", "Install %1").arg(packagesFor(ids).join(", "));
+    function featureTitle(feature, ids, eventDeps) {
+        if (packagesFor(ids, eventDeps).length > 0 && !blocked(ids, eventDeps))
+            return missingText(feature);
+        // AirPlay mirroring doesn't depend on VA-API, so only Chromecast is ruled out.
+        if (feature === "mirroring")
+            return I18n.trFor("cast", "Mirroring to Chromecast isn't available");
+        return I18n.trFor("cast", "%1 isn't available").arg(featureText(feature));
     }
 
-    // Why a queue item failed.
+    function reasonLines(ids, eventDeps, brief) {
+        return dependencyInfo(ids, eventDeps).filter(d => d.installed).map(d => vaText(d, brief)).filter(t => t);
+    }
+
+    // The reasons, then what to install.
+    function missingHint(ids, eventDeps) {
+        const lines = reasonLines(ids, eventDeps);
+        const names = blocked(ids, eventDeps) ? [] : packagesFor(ids, eventDeps);
+        if (names.length > 0)
+            lines.push(I18n.trFor("cast", "Install %1").arg(names.join(", ")));
+        return lines.join("\n");
+    }
+
+    // For installed packages the card also says what the distro needs; an
+    // AirPlay error below it would not repeat that.
+    function cardSubtitle(ids) {
+        const installed = dependencyInfo(ids).filter(d => d.installed).map(d => d.id);
+        if (installed.length === 0)
+            return "";
+        return [missingHint(ids)].concat(hintsFor(installed).map(h => h.text)).join("\n");
+    }
+
+    // Why a queue item failed, on one line: the reason, or what to install.
     function itemErrorText(entry) {
-        if (entry?.error === "missingDependency" && entry.feature)
-            return missingText(entry.feature) + " · " + missingHint(entry.missing);
-        return errorText(entry?.error ?? "");
+        if (entry?.error !== "missingDependency" || !entry.feature)
+            return errorText(entry?.error ?? "");
+        const eventDeps = entry.deps ?? [];
+        const reasons = reasonLines(entry.missing, eventDeps, true);
+        const detail = reasons.length > 0 ? reasons.join(" · ") : missingHint(entry.missing, eventDeps);
+        return [featureTitle(entry.feature, entry.missing, eventDeps), detail].join(" · ");
     }
 
     // The headline for an error event; a missing package names the feature it's for.
     function errorTitle(err) {
         if (err?.code === "missingDependency" && err.feature)
-            return missingText(err.feature);
+            return featureTitle(err.feature, err.missing, err.deps ?? []);
         return errorText(err?.code);
     }
 
@@ -1711,7 +1794,7 @@ fi`
     function errorHint(err) {
         switch (err?.code) {
         case "missingDependency":
-            return missingHint(err.missing);
+            return missingHint(err.missing, err.deps ?? []);
         case "serverUnreachable":
             return I18n.trFor("cast", "Allow TCP port %1 in your firewall").arg(mediaPort);
         case "portInUse":
@@ -2503,7 +2586,8 @@ fi`
                 return {
                     "code": "missingDependency",
                     "feature": selectedEntry.feature,
-                    "missing": selectedEntry.missing
+                    "missing": selectedEntry.missing,
+                    "deps": selectedEntry.deps
                 };
             return null;
         }
@@ -3189,7 +3273,7 @@ fi`
                                         CommandRow {
                                             width: parent.width
                                             label: I18n.trFor("cast", "Install command")
-                                            command: win.notice?.code === "missingDependency" ? win.service.installCommand(win.notice.missing) : ""
+                                            command: win.notice?.code === "missingDependency" ? win.service.installCommand(win.notice.missing, win.notice.deps ?? []) : ""
                                         }
 
                                         PackageHints {

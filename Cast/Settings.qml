@@ -39,13 +39,15 @@ PluginSettings {
     readonly property string port: value("mediaPort", "47830")
     readonly property string airplayPorts: value("airplayPorts", "47840-47849")
     readonly property var deps: service?.deps ?? []
-    readonly property var missingIds: deps.filter(d => !d.present).map(d => d.id)
+    // Missing for a reason nobody can fix here, so Setup explains it instead of asking for it.
+    readonly property var unfixableIds: deps.filter(d => !d.present && service.unfixable(d)).map(d => d.id)
+    readonly property var missingIds: deps.filter(d => !d.present && !unfixableIds.includes(d.id)).map(d => d.id)
     // Recommended packages the user doesn't want; they stay installable in the package list.
     readonly property var dismissedIds: value("dismissedPackages", [])
     // What Setup still asks for.
     readonly property var openIds: missingIds.filter(id => !dismissedIds.includes(id))
-    readonly property var requiredIds: deps.filter(d => d.required && !d.present).map(d => d.id)
-    readonly property bool setupShown: !!service?.setupNeeded || openIds.length > 0 || !!service?.helperUpdateAvailable
+    readonly property var requiredIds: deps.filter(d => d.required && missingIds.includes(d.id)).map(d => d.id)
+    readonly property bool setupShown: !!service?.setupNeeded || openIds.length > 0 || unfixableIds.length > 0 || !!service?.helperUpdateAvailable
     // A soft tint, so the button to fix a row is what stands out.
     readonly property color requiredColor: Theme.blend(SettingsMetrics.rowColor, Theme.error, SettingsMetrics.highlightBlend)
     readonly property color recommendedColor: Theme.blend(SettingsMetrics.rowColor, Theme.warning, SettingsMetrics.highlightBlend)
@@ -275,20 +277,37 @@ PluginSettings {
         required property var modelData
         property var service: null
         property bool canDismiss: false
+        // A Setup row is titled with what to do, the package list with the package's own name.
+        property bool inSetup: false
         readonly property string command: {
             if (modelData.manual)
                 return service?.hintsFor([modelData.id])[0]?.commands[0]?.command ?? "";
             return service?.knownDistro ? service.installCommand([modelData.id]) : "";
         }
 
+        readonly property bool installed: modelData.present || !!modelData.installed
+        readonly property bool unfixable: !modelData.present && !!service?.unfixable(modelData)
+
         signal dismissed
 
-        iconName: modelData.present ? "check_circle" : "error"
-        iconColor: modelData.present ? Theme.success : (modelData.required ? Theme.error : Theme.warning)
-        title: modelData.package
-        subtitle: I18n.trFor("cast", "Used for: %1").arg(service?.featuresText(modelData.features) ?? "")
-        trailingBadge: modelData.present ? I18n.trFor("cast", "Installed") : I18n.trFor("cast", "Missing")
-        trailingBadgeColor: modelData.present ? Theme.surfaceVariantText : (modelData.required ? Theme.error : Theme.warning)
+        iconName: modelData.present ? "check_circle" : unfixable ? "info" : "error"
+        iconColor: modelData.present ? Theme.success : unfixable ? Theme.surfaceVariantText : (modelData.required ? Theme.error : Theme.warning)
+        title: {
+            if (!inSetup || !modelData.installed)
+                return modelData.package;
+            return modelData.driver || (service?.featureTitle("mirroring", [modelData.id]) ?? "");
+        }
+        subtitle: {
+            const use = I18n.trFor("cast", "Used for: %1").arg(service?.featuresText(modelData.features) ?? "");
+            if (!modelData.installed || !service)
+                return use;
+            if (!inSetup)
+                return use + "\n" + service.missingHint([modelData.id]);
+            const reason = service.vaText(modelData);
+            return reason ? use + "\n" + reason : use;
+        }
+        trailingBadge: installed ? I18n.trFor("cast", "Installed") : I18n.trFor("cast", "Missing")
+        trailingBadgeColor: installed ? Theme.surfaceVariantText : (modelData.required ? Theme.error : Theme.warning)
 
         Row {
             anchors.verticalCenter: parent.verticalCenter
@@ -641,7 +660,8 @@ PluginSettings {
         width: parent.width
         spacing: 0
 
-        // Only what's left to do: red is needed for Cast to work, orange is recommended.
+        // What's left to do: red is needed for Cast to work, orange is recommended.
+        // The neutral row further down explains what can't be fixed.
         SettingsSectionLabel {
             visible: root.setupShown
             text: I18n.trFor("cast", "Setup")
@@ -719,7 +739,7 @@ PluginSettings {
         }
 
         SettingsGroup {
-            visible: !root.service?.knownDistro && root.openIds.length > 0
+            visible: !root.service?.knownDistro && (root.service?.packagesFor(root.openIds).length ?? 0) > 0
 
             SettingsRow {
                 title: I18n.trFor("cast", "Install with your package manager: %1").arg(root.service?.packagesFor(root.openIds).join(" ") ?? "")
@@ -764,10 +784,11 @@ PluginSettings {
             }
 
             Repeater {
-                model: root.deps.filter(d => d.required && !d.present)
+                model: root.deps.filter(d => root.requiredIds.includes(d.id))
 
                 PackageRow {
                     service: root.service
+                    inSetup: true
                     iconColor: Theme.error
                     trailingBadge: ""
                 }
@@ -791,7 +812,7 @@ PluginSettings {
 
             Repeater {
                 id: missingRecommended
-                model: root.deps.filter(d => !d.required && !d.present && !root.dismissedIds.includes(d.id))
+                model: root.deps.filter(d => !d.required && root.openIds.includes(d.id))
 
                 PackageRow {
                     service: root.service
@@ -806,6 +827,15 @@ PluginSettings {
             visible: root.setupShown
 
             SettingsRow {
+                id: checkRow
+
+                readonly property bool explains: root.unfixableIds.length > 0
+
+                iconName: explains ? "info" : ""
+                iconColor: Theme.surfaceVariantText
+                title: explains ? (root.service?.featureTitle("mirroring", root.unfixableIds) ?? "") : ""
+                subtitle: explains ? (root.service?.missingHint(root.unfixableIds) ?? "") : ""
+
                 DButton {
                     anchors.verticalCenter: parent.verticalCenter
                     buttonHeight: Theme.buttonHeightXS

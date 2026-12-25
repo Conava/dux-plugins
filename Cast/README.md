@@ -57,6 +57,10 @@ Files, music and links are not supported via AirPlay and only work on Chromecast
 Cast requires a separate program [cast-helper](https://github.com/Conava/cast-helper) for the actual casting. The plugin itself only provides the GUI and the settings.
 Other apps reuse the same helper.
 Cast requires Dux Shell 2.0 or newer.
+Mirroring to Chromecast and converting videos need a GPU that can encode H.264 or HEVC through VA-API.
+AirPlay mirroring doesn't depend on this, because doubletake can also use other encoders.
+Intel GPUs need Intel's media driver for VA-API encoding (on Fedora the one from RPM Fusion), and some older GPUs can't encode these formats at all.
+NVIDIA GPUs aren't supported for Chromecast mirroring and video conversion yet.
 
 ### 1. Install cast-helper
 

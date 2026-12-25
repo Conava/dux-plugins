@@ -828,11 +828,20 @@ PluginComponent {
             visible: panel.ready && !!panel.service?.mirroringMissing
 
             CcListRow {
-                iconName: "build"
-                iconColor: Theme.warning
-                title: panel.service?.missingText("mirroring") ?? ""
+                id: mirroringRow
+
+                readonly property var ids: panel.service?.missing ?? []
+                readonly property var info: panel.service?.dependencyInfo(ids) ?? []
+                // Nothing here to set up, so it informs instead of warning.
+                readonly property bool unfixable: info.length > 0 && info.every(d => panel.service?.unfixable(d))
+
+                iconName: unfixable ? "info" : "build"
+                iconColor: unfixable ? Theme.surfaceVariantText : Theme.warning
+                title: panel.service?.featureTitle("mirroring", ids) ?? ""
+                subtitle: panel.service?.cardSubtitle(ids) ?? ""
 
                 body: DButton {
+                    visible: !mirroringRow.unfixable
                     buttonHeight: Theme.buttonHeightXS
                     iconName: "settings"
                     text: I18n.trFor("cast", "Open settings")
@@ -1199,7 +1208,7 @@ PluginComponent {
             CommandRow {
                 width: parent.width
                 label: I18n.trFor("cast", "Install command")
-                command: panel.service?.lastError?.code === "missingDependency" ? panel.service.installCommand(panel.service.lastError.missing) : ""
+                command: panel.service?.lastError?.code === "missingDependency" ? panel.service.installCommand(panel.service.lastError.missing, panel.service.lastError.deps ?? []) : ""
             }
 
             PackageHints {
