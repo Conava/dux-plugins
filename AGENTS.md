@@ -128,7 +128,7 @@ Changes to the protocol are additive, so a client works with any helper whose pr
 - `helperRelease` is the release that the plugin installs and offers as an update to older helpers. To bump it: set the new tag, check that the release has `cast-helper-x86_64`, `cast-helper-aarch64` and `SHA256SUMS`, check that every link into the README of cast-helper still finds its anchor, and bump `version` of the plugin.
 - Lookup order: the Helper path setting (`pluginData.helperPath`), then a dev build, then `cast-helper` on `PATH`, then the helper that the plugin downloaded itself.
 - Local work on both: `./dev link Cast` and `./dev reload Cast` build a cast-helper checkout next to this repository (`../<id>-helper`, so `../cast-helper`) into `~/.local/share/dms/cast/dev/`, which the plugin prefers over an installed helper. Both commands stop the running shared helper, so the plugin starts the new build. Dev builds log in debug mode to `~/.cache/dms/cast/serve.log`.
-- Fake missing packages: `FAKE_MISSING=a,b ./dev reload Cast` builds a helper that reports those dependency ids as missing, and a plain reload undoes it. `./dev unlink Cast` removes the dev build again.
+- Fake missing packages: `FAKE_MISSING=a,b ./dev reload Cast` builds a helper that reports those dependency ids as missing, and `FAKE_GPU=nvidia` (or `intel`, `amd`) one that finds no video encoder on such a GPU. A plain reload undoes both. `./dev unlink Cast` removes the dev build again.
 - A change that also requires a change in cast-helper links the matching PR there.
 
 ## Shipping
