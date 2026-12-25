@@ -57,7 +57,7 @@ jobs:
 
             notes=$(mktemp)
             git log --reverse --format=%s "$range" \
-              | sed -n "/^$id:/{s/^/- /;p}" \
+              | sed -nE "s/^($id|[a-z]+\($id\)!?): /- /p" \
               | sed -E 's/@([A-Za-z0-9_-]+)/`@\1`/g' > "$notes"
 
             gh release create "$tag" --draft --verify-tag \
