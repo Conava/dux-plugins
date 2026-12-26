@@ -1078,7 +1078,10 @@ PluginComponent {
                                     return panel.service.clock(panel.service.positionAt(panel.now));
                                 if (bar.countdown >= 0)
                                     return I18n.trFor("cast", "Next in %1 s").arg(Math.ceil(bar.countdown));
-                                return panel.service.slideshowManual ? I18n.trFor("cast", "Timer off") : I18n.trFor("cast", "Paused");
+                                if (panel.service.slideshowManual)
+                                    return I18n.trFor("cast", "Timer off");
+                                // Linked photos have no countdown.
+                                return panel.service.mediaPlaying || panel.service.mediaLoading ? "" : I18n.trFor("cast", "Paused");
                             }
                             font.pixelSize: Theme.fontSizeSmall
                             color: Theme.surfaceVariantText
