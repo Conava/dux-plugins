@@ -56,8 +56,8 @@ Files, music and links are not supported via AirPlay and only work on Chromecast
 
 Cast requires a separate program [cast-helper](https://github.com/Conava/cast-helper) for the actual casting. The plugin itself only provides the GUI and the settings.
 Other apps reuse the same helper.
-Cast requires Dux Shell 2.0 or newer.
-Mirroring to Chromecast and converting videos use the GPU, through VA-API or through NVENC with NVIDIA's proprietary driver.
+Cast requires Dux Shell 2.2 or newer.
+Mirroring to Chromecast and converting videos use the GPU, through VA-API or through NVENC with NVIDIA's own driver, also with its open kernel modules.
 Without a GPU encoder the CPU does the work, at up to 1080p.
 Intel GPUs need Intel's media driver for VA-API encoding (on Fedora the one from RPM Fusion), and some older GPUs can't encode these formats at all.
 

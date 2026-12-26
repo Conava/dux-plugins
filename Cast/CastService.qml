@@ -41,7 +41,7 @@ PluginComponent {
     property string aurHelper: "yay"
     property bool aurFound: false
     // The helper release the download command installs; it has to speak helperProtocol.
-    readonly property string helperRelease: "v0.3.2"
+    readonly property string helperRelease: "v0.4.0"
     // Downloads that release and installs it only if it matches its SHA256SUMS.
     readonly property string helperDownloadCommand: {
         const base = "https://github.com/Conava/cast-helper/releases/download/" + helperRelease;
@@ -1413,11 +1413,11 @@ mkdir -p "\${1%/*}"
             const missing = I18n.trFor("cast", "Intel's video driver is missing");
             return brief || dep.hint ? missing : missing + "\n" + I18n.trFor("cast", "Install Intel's VA-API driver");
         case "nvidiaOnly":
-            return I18n.trFor("cast", "Update cast-helper to use your NVIDIA GPU");
+            return I18n.trFor("cast", "Update cast-helper to use the NVIDIA GPU");
         case "nvidiaDriver":
             return I18n.trFor("cast", "NVIDIA's driver with NVENC is missing");
         case "nvidiaEncoder":
-            return I18n.trFor("cast", "Your NVIDIA driver offers no video encoder");
+            return I18n.trFor("cast", "The NVIDIA driver offers no video encoder");
         default:
             return brief || dep.hint ? I18n.trFor("cast", "Your GPU driver can't encode H.264 or HEVC") : I18n.trFor("cast", "Your GPU driver can't encode H.264 or HEVC. Check that its VA-API driver is up to date");
         }
