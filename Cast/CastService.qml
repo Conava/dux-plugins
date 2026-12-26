@@ -41,7 +41,7 @@ PluginComponent {
     property string aurHelper: "yay"
     property bool aurFound: false
     // The helper release the download command installs; it has to speak helperProtocol.
-    readonly property string helperRelease: "v0.3.1"
+    readonly property string helperRelease: "v0.3.2"
     // Downloads that release and installs it only if it matches its SHA256SUMS.
     readonly property string helperDownloadCommand: {
         const base = "https://github.com/Conava/cast-helper/releases/download/" + helperRelease;
