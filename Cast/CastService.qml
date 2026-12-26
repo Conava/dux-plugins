@@ -41,7 +41,7 @@ PluginComponent {
     property string aurHelper: "yay"
     property bool aurFound: false
     // The helper release the download command installs; it has to speak helperProtocol.
-    readonly property string helperRelease: "v0.3.1"
+    readonly property string helperRelease: "v0.3.2"
     // Downloads that release and installs it only if it matches its SHA256SUMS.
     readonly property string helperDownloadCommand: {
         const base = "https://github.com/Conava/cast-helper/releases/download/" + helperRelease;
@@ -217,7 +217,10 @@ PluginComponent {
     readonly property bool slideshowManual: isQueue && (session.interval ?? 0) === 0 && !slideshowPaused
     // On a photo in manual mode the main button moves on instead of playing.
     readonly property bool manualPhoto: slideshowManual && currentKind === "image"
-    readonly property bool mediaPlaying: currentKind === "image" ? slideshowRunning : isMedia && session.playerState === "PLAYING"
+    // Devices can report a paused linked photo as playing. Others go by the
+    // device, as its own remote can pause and resume them.
+    readonly property bool linkPaused: currentKind === "link" && slideshowPaused && !hasTimeline && !(session.position > 0)
+    readonly property bool mediaPlaying: currentKind === "image" ? slideshowRunning : isMedia && session.playerState === "PLAYING" && !linkPaused
     // Started but not playing yet: the device app launching, or the item loading.
     readonly property bool mediaLoading: starting || isMedia && (session.phase === "starting" || session.phase === "authorizing" || currentKind !== "image" && !["PLAYING", "PAUSED"].includes(session.playerState ?? ""))
     readonly property bool hasTimeline: isMedia && currentKind !== "image" && (session.duration ?? 0) > 0
@@ -561,7 +564,8 @@ PluginComponent {
         send({
             "cmd": "play",
             "device": deviceId,
-            "url": link
+            "url": link,
+            "port": mediaPort // for files added to the cast later
         });
     }
 
@@ -1818,6 +1822,9 @@ fi`
             return I18n.trFor("cast", "Allow TCP port %1 in your firewall").arg(mediaPort);
         case "portInUse":
             return I18n.trFor("cast", "Pick another port in the settings");
+        case "pipelineFailed":
+            // Only set for a PipeWire older than 1.6.
+            return err.pipewire ? I18n.trFor("cast", "PipeWire %1 can cause this. Upgrade to 1.6 or newer for full support.").arg(err.pipewire) : "";
         default:
             // The helper's own detail is English and stays in the log.
             return "";
@@ -3716,7 +3723,8 @@ fi`
                                         return I18n.trFor("cast", "Next photo in %1 s").arg(Math.ceil(countdownColumn.countdown));
                                     if (win.service.slideshowManual)
                                         return I18n.trFor("cast", "Timer off");
-                                    return I18n.trFor("cast", "Paused");
+                                    // Linked photos have no countdown.
+                                    return win.service.mediaPlaying || win.service.mediaLoading ? "" : I18n.trFor("cast", "Paused");
                                 }
                                 font.pixelSize: Theme.fontSizeSmall
                                 color: Theme.surfaceVariantText
