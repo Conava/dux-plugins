@@ -44,10 +44,15 @@ PluginSettings {
     readonly property var missingIds: deps.filter(d => !d.present && !unfixableIds.includes(d.id)).map(d => d.id)
     // Recommended packages the user doesn't want; they stay installable in the package list.
     readonly property var dismissedIds: value("dismissedPackages", [])
-    // What Setup still asks for.
-    readonly property var openIds: missingIds.filter(id => !dismissedIds.includes(id))
+    // What Setup still asks for. A dismissed package counts again once it is required.
+    readonly property var openIds: missingIds.filter(id => !dismissedIds.includes(id) || deps.some(d => d.id === id && d.required))
+    // The package whose row says that the CPU encodes, although it may be installed.
+    readonly property string cpuId: service?.cpuHint && !dismissedIds.includes(service.cpuHint.id) ? service.cpuHint.id : ""
+    readonly property var recommended: deps.filter(d => d.id === cpuId || (!d.required && openIds.includes(d.id)))
+    // A missing CPU encoder is what to install, so don't also call mirroring unavailable.
+    readonly property var explainedIds: deps.some(d => d.id === "gst-plugins-ugly" && d.required && !d.present) ? unfixableIds.filter(id => id !== "gst-plugin-va") : unfixableIds
     readonly property var requiredIds: deps.filter(d => d.required && missingIds.includes(d.id)).map(d => d.id)
-    readonly property bool setupShown: !!service?.setupNeeded || openIds.length > 0 || unfixableIds.length > 0 || !!service?.helperUpdateAvailable
+    readonly property bool setupShown: !!service?.setupNeeded || openIds.length > 0 || cpuId !== "" || unfixableIds.length > 0 || !!service?.helperUpdateAvailable
     // A soft tint, so the button to fix a row is what stands out.
     readonly property color requiredColor: Theme.blend(SettingsMetrics.rowColor, Theme.error, SettingsMetrics.highlightBlend)
     readonly property color recommendedColor: Theme.blend(SettingsMetrics.rowColor, Theme.warning, SettingsMetrics.highlightBlend)
@@ -279,6 +284,8 @@ PluginSettings {
         property bool canDismiss: false
         // A Setup row is titled with what to do, the package list with the package's own name.
         property bool inSetup: false
+        // Says that the CPU encodes instead of naming the package.
+        property bool cpu: false
         readonly property string command: {
             if (modelData.manual)
                 return service?.hintsFor([modelData.id])[0]?.commands[0]?.command ?? "";
@@ -290,14 +297,18 @@ PluginSettings {
 
         signal dismissed
 
-        iconName: modelData.present ? "check_circle" : unfixable ? "info" : "error"
-        iconColor: modelData.present ? Theme.success : unfixable ? Theme.surfaceVariantText : (modelData.required ? Theme.error : Theme.warning)
+        iconName: cpu ? "error" : modelData.present ? "check_circle" : unfixable ? "info" : "error"
+        iconColor: cpu ? Theme.warning : modelData.present ? Theme.success : unfixable ? Theme.surfaceVariantText : (modelData.required ? Theme.error : Theme.warning)
         title: {
+            if (cpu)
+                return I18n.trFor("cast", "Casting uses the CPU");
             if (!inSetup || !modelData.installed)
                 return modelData.package;
             return modelData.driver || (service?.featureTitle("mirroring", [modelData.id]) ?? "");
         }
         subtitle: {
+            if (cpu)
+                return service?.cpuReason(modelData) ?? "";
             const use = I18n.trFor("cast", "Used for: %1").arg(service?.featuresText(modelData.features) ?? "");
             if (!modelData.installed || !service)
                 return use;
@@ -311,7 +322,7 @@ PluginSettings {
 
         Row {
             anchors.verticalCenter: parent.verticalCenter
-            visible: !packageRow.modelData.present
+            visible: !packageRow.modelData.present || packageRow.cpu
             spacing: Theme.spacingXS
 
             CommandRow {
@@ -334,7 +345,7 @@ PluginSettings {
         body: PackageHints {
             width: parent.width
             service: packageRow.service
-            ids: !packageRow.modelData.present && (!packageRow.modelData.manual || packageRow.command === "") ? [packageRow.modelData.id] : []
+            ids: (!packageRow.modelData.present || packageRow.cpu) && (!packageRow.modelData.manual || packageRow.command === "") ? [packageRow.modelData.id] : []
         }
     }
 
@@ -812,11 +823,12 @@ PluginSettings {
 
             Repeater {
                 id: missingRecommended
-                model: root.deps.filter(d => !d.required && root.openIds.includes(d.id))
+                model: root.recommended
 
                 PackageRow {
                     service: root.service
                     canDismiss: true
+                    cpu: modelData.id === root.cpuId
                     trailingBadge: ""
                     onDismissed: root.save("dismissedPackages", root.dismissedIds.concat([modelData.id]))
                 }
@@ -829,12 +841,12 @@ PluginSettings {
             SettingsRow {
                 id: checkRow
 
-                readonly property bool explains: root.unfixableIds.length > 0
+                readonly property bool explains: root.explainedIds.length > 0
 
                 iconName: explains ? "info" : ""
                 iconColor: Theme.surfaceVariantText
-                title: explains ? (root.service?.featureTitle("mirroring", root.unfixableIds) ?? "") : ""
-                subtitle: explains ? (root.service?.missingHint(root.unfixableIds) ?? "") : ""
+                title: explains ? (root.service?.featureTitle("mirroring", root.explainedIds) ?? "") : ""
+                subtitle: explains ? (root.service?.missingHint(root.explainedIds) ?? "") : ""
 
                 DButton {
                     anchors.verticalCenter: parent.verticalCenter

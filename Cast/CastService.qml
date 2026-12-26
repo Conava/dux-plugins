@@ -107,6 +107,10 @@ PluginComponent {
     property var missing: []
     // The check report: every package, what it's for, and whether it's there.
     property var deps: []
+    // What the helper encodes video with, "cpu" without a usable GPU; empty on older helpers.
+    property string helperEncoder: ""
+    // The GPU package while the CPU encodes and something can be done about that.
+    readonly property var cpuHint: helperEncoder !== "cpu" ? null : deps.find(d => d.id === "gst-plugin-va" && (d.driver || d.hint || d.reason === "nvidiaDriver")) ?? null
     property string distro: "arch"
     // Set while a mirror plays on both because sound couldn't be kept off this computer.
     property var soundWarning: null
@@ -160,7 +164,7 @@ PluginComponent {
     readonly property bool helperProblem: helperResolved && (!helperPath || helperOutdated)
     // The popout only points to the settings while this is set.
     readonly property bool setupNeeded: helperProblem || blockingMissing || (checked && firewall !== "" && !firewallReady)
-    // Files and links work without what only mirroring needs, such as a VA-API
+    // Files and links work without what only mirroring needs, such as a video
     // encoder a system may never get, so those packages don't lock the popout.
     readonly property bool blockingMissing: deps.some(d => d.required && !d.present && (d.features ?? []).some(f => f === "discovery" || f === "files"))
     readonly property bool mirroringMissing: !blockingMissing && missing.length > 0
@@ -725,10 +729,10 @@ PluginComponent {
         setSetting("favoriteName", unset ? "" : device.name);
     }
 
-    // A dismissal lasts while the package is missing; if it goes missing again, it shows again.
+    // A dismissal lasts while the package is missing or the CPU encodes in its place.
     function forgetInstalled() {
         const dismissed = pluginData.dismissedPackages ?? [];
-        const kept = dismissed.filter(id => !deps.find(d => d.id === id)?.present);
+        const kept = dismissed.filter(id => id === cpuHint?.id || !deps.find(d => d.id === id)?.present);
         if (kept.length !== dismissed.length)
             setSetting("dismissedPackages", kept);
     }
@@ -929,6 +933,9 @@ mkdir -p "\${1%/*}"
     echo "Render node vendors:"
     grep -H . /sys/class/drm/renderD*/device/vendor
     gst-inspect-1.0 va | grep -i enc
+    gst-inspect-1.0 nvcodec | grep enc
+    cat /proc/driver/nvidia/version
+    PATH="$PATH:/usr/sbin:/sbin" ldconfig -p | grep -E 'libcuda.so|libnvidia-encode'
     echo "LIBVA_DRIVERS_PATH: $LIBVA_DRIVERS_PATH"
     echo "VA drivers:"
     (IFS=:; for d in \${LIBVA_DRIVERS_PATH:-/usr/lib/dri:/usr/lib64/dri:/usr/lib/x86_64-linux-gnu/dri:/run/opengl-driver/lib/dri}; do realpath -e -- "$d"; done) 2>/dev/null | sort -u | while read -r d; do ls "$d"/*_drv_video.so; done 2>/dev/null
@@ -986,6 +993,7 @@ mkdir -p "\${1%/*}"
             "Helper running: " + helper.running + ", wanted by: " + (Object.keys(demand).join(", ") || "nothing"),
             "Detailed logging: " + detailedLogging,
             "Distro family: " + distro,
+            "Encoder: " + (helperEncoder || "none reported"),
             "Setup needed: " + setupNeeded,
             "Missing packages: " + (deps.filter(d => !d.present).map(d => reportDependency(d)).join(", ") || "none"),
             "Firewall: " + (firewall || "not checked") + (firewallZone ? " (zone " + firewallZone + ")" : ""),
@@ -1383,7 +1391,7 @@ mkdir -p "\${1%/*}"
 
     // Nothing to install or run; a distro hint can still fix a missing encoder.
     function unfixable(dep) {
-        return !!dep.installed && dep.reason !== "intelDriver" && (dep.reason === "nvidiaOnly" || !dep.hint);
+        return !!dep.installed && dep.reason !== "intelDriver" && (["nvidiaOnly", "nvidiaDriver", "nvidiaEncoder"].includes(dep.reason) || !dep.hint);
     }
 
     // One unfixable package keeps the feature off, whatever else gets installed.
@@ -1401,10 +1409,21 @@ mkdir -p "\${1%/*}"
             const missing = I18n.trFor("cast", "Intel's video driver is missing");
             return brief || dep.hint ? missing : missing + "\n" + I18n.trFor("cast", "Install Intel's VA-API driver");
         case "nvidiaOnly":
-            return brief ? I18n.trFor("cast", "NVIDIA GPUs aren't supported yet") : I18n.trFor("cast", "NVIDIA support is planned, but not available in this version of cast-helper. Update it or check GitHub for the status");
+            return I18n.trFor("cast", "Update cast-helper to use your NVIDIA GPU");
+        case "nvidiaDriver":
+            return I18n.trFor("cast", "NVIDIA's driver with NVENC is missing");
+        case "nvidiaEncoder":
+            return I18n.trFor("cast", "Your NVIDIA driver offers no video encoder");
         default:
             return brief || dep.hint ? I18n.trFor("cast", "Your GPU driver can't encode H.264 or HEVC") : I18n.trFor("cast", "Your GPU driver can't encode H.264 or HEVC. Check that its VA-API driver is up to date");
         }
+    }
+
+    // Why the CPU encodes. Unlike vaText, it names a missing driver that can be installed.
+    function cpuReason(dep) {
+        return dep.reason ? vaText(Object.assign({}, dep, {
+            "driver": ""
+        }), true) : "";
     }
 
     // What to install on this distro for dependency ids; one package can cover
@@ -1932,6 +1951,7 @@ fi`
             // An outdated helper still reports what's installed.
             missing = msg.missing ?? [];
             deps = msg.deps ?? [];
+            helperEncoder = msg.encoder ?? "";
             distro = msg.distro ?? "arch";
             forgetInstalled();
             // Helpers up to 0.0.2 don't report it and speak protocol 1.
@@ -2053,6 +2073,7 @@ fi`
         if (!path) {
             deps = [];
             missing = [];
+            helperEncoder = "";
             helperVersion = "";
             checked = false;
         }

@@ -35,9 +35,9 @@ Put in a YouTube link and the plugin opens it in the YouTube app of the device a
 
 ## Features
 
-- Screen mirroring with sound, over Chromecast (up to 1080p60, encoded on the GPU) or AirPlay.
+- Screen mirroring with sound, over Chromecast (up to 1080p60 on the GPU) or AirPlay.
 - Play sound on the cast device, on your computer, or on both.
-- Videos, photos and music. Files that the device cannot play (e.g. 8K video, unsupported codecs or HEIC photos) are converted on the GPU in the background.
+- Videos, photos and music. Files that the device cannot play (e.g. 8K video, unsupported codecs or HEIC photos) are converted in the background.
 - A player for shows: mix files and folders, images, videos and music, save them as shows, play them on a timer or step through them manually. `.m3u` and `.pls` playlists are supported.
 - YouTube links open in the YouTube app of the device and allow you to control playback.
 - Direct media links play any media file from the internet.
@@ -57,10 +57,9 @@ Files, music and links are not supported via AirPlay and only work on Chromecast
 Cast requires a separate program [cast-helper](https://github.com/Conava/cast-helper) for the actual casting. The plugin itself only provides the GUI and the settings.
 Other apps reuse the same helper.
 Cast requires Dux Shell 2.0 or newer.
-Mirroring to Chromecast and converting videos need a GPU that can encode H.264 or HEVC through VA-API.
-AirPlay mirroring doesn't depend on this, because doubletake can also use other encoders.
+Mirroring to Chromecast and converting videos use the GPU, through VA-API or through NVENC with NVIDIA's proprietary driver.
+Without a GPU encoder the CPU does the work, at up to 1080p.
 Intel GPUs need Intel's media driver for VA-API encoding (on Fedora the one from RPM Fusion), and some older GPUs can't encode these formats at all.
-NVIDIA GPUs aren't supported for Chromecast mirroring and video conversion yet.
 
 ### 1. Install cast-helper
 
