@@ -1857,11 +1857,14 @@ fi`
         case "airplayFailed":
             return I18n.trFor("cast", "AirPlay connection failed");
         case "airplayNoMedia":
-            return I18n.trFor("cast", "Files and links play over Chromecast only");
+            return findsRenderers ? I18n.trFor("cast", "This device can't play files and links") : I18n.trFor("cast", "Files and links play over Chromecast only");
         case "youtubeFailed":
             return I18n.trFor("cast", "YouTube didn't start on the cast device");
         case "unsupportedLink":
-            return I18n.trFor("cast", "Only http and https links can be played");
+            // From protocol 9 also a stream, a playlist or a YouTube link the device can't play.
+            return findsRenderers ? I18n.trFor("cast", "This link can't be played on the cast device") : I18n.trFor("cast", "Only http and https links can be played");
+        case "youtubeInQueue":
+            return findsRenderers ? I18n.trFor("cast", "This link can't be played on the cast device") : I18n.trFor("cast", "Casting failed");
         case "busy":
             return ownerName ? I18n.trFor("cast", "%1 is already casting").arg(ownerName) : I18n.trFor("cast", "Already casting");
         case "helperCrashed":
