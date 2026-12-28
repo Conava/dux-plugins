@@ -4,7 +4,8 @@
 [![Dux Shell](https://img.shields.io/badge/Dux%20Shell-2.0%2B-blue)](https://github.com/duxlabs-dev/dux-shell)
 [![License](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
 
-Mirror your screen to Chromecast, Google TV and AirPlay devices, and play files, music, playlists, slideshows and media links on Chromecast.
+Mirror your screen to Chromecast, Google TV and AirPlay devices, and play files, music, playlists, slideshows and media links on Chromecast, DLNA and Sonos devices.
+DLNA and Sonos devices need cast-helper 0.5.0 or newer.
 Cast is controlled from the bar or the Control Center of [Dux Shell](https://github.com/duxlabs-dev/dux-shell).
 
 ![The start page of the player next to the Cast popout](screenshots/overview.png)
@@ -39,18 +40,29 @@ Put in a YouTube link and the plugin opens it in the YouTube app of the device a
 - Play sound on the cast device, on your computer, or on both.
 - Videos, photos and music. Files that the device cannot play (e.g. 8K video, unsupported codecs or HEIC photos) are converted in the background.
 - A player for shows: mix files and folders, images, videos and music, save them as shows, play them on a timer or step through them manually. `.m3u` and `.pls` playlists are supported.
-- YouTube links open in the YouTube app of the device and allow you to control playback.
-- Direct media links play any media file from the internet.
+- YouTube links open in the YouTube app of a Chromecast and allow you to control playback.
+- Direct media links play media files and radio stations from the internet.
 - Controls in the bar pill, the Control Center and the media player widgets.
 
 | Device | Mirroring | Files, music, links |
 |---|---|---|
 | Chromecast, Google TV, TVs with Chromecast built-in | Yes | Yes |
-| Apple TV and TVs with AirPlay | Yes | Not yet |
+| Apple TV and TVs with AirPlay | Yes | Only if the TV also has DLNA |
 | HomePod and other AirPlay speakers | No | Not yet |
+| TVs and hi-fi receivers with DLNA | No | Yes, without YouTube |
+| Sonos speakers and groups | No | Music and links, without YouTube |
 
 Mirroring uses Chromecast unless AirPlay is selected for that device.
-Files, music and links are not supported via AirPlay and only work on Chromecast devices.
+Files, music and links are not supported via AirPlay.
+A TV with AirPlay and DLNA is listed once, mirrors over AirPlay and plays files over DLNA.
+DLNA and Sonos devices need cast-helper 0.5.0 or newer and have no subtitles.
+Segmented streams (HLS, DASH) and playlist links don't play on them.
+
+## Playing on a device
+
+Click a device that can mirror to mirror your screen to it.
+A click on a DLNA or Sonos device picks it for "Send to", where you paste a link, play a file or open the player.
+While something plays, "Send to" moves it to another device that can play it.
 
 ## Installation
 
@@ -96,16 +108,19 @@ For any other firewall, open these ports by hand:
 
 | Port | Description |
 |---|---|
-| TCP 47830 | Playing files (Chromecast only) |
+| TCP 47830 | Playing files (Chromecast, DLNA and Sonos) |
 | UDP 47840-47849 | Mirroring (AirPlay only) |
-| UDP 5353 (mDNS) | Finding devices |
+| UDP 5353 (mDNS) | Finding Chromecast and AirPlay devices |
+| UDP 47831 | Finding DLNA and Sonos devices, with cast-helper 0.5.0 or newer |
 
-The ports can be changed in the settings.
+The TCP port and the AirPlay ports can be changed in the settings, UDP 47831 can't.
+Without UDP 47831 everything else keeps working, so Setup only recommends it.
 
 ## Device not found
 
-A TV is only listed when it advertises Cast, so check that Chromecast built-in or Google Cast Receiver is enabled in the system apps of the TV.
+A TV is only listed as a Chromecast when it advertises Cast, so check that Chromecast built-in or Google Cast Receiver is enabled in the system apps of the TV.
 Also ensure that both devices are on the same network, and that the firewall allows UDP 5353 (mDNS) for discovery.
+DLNA and Sonos devices need cast-helper 0.5.0 or newer and UDP 47831, and some TVs only offer DLNA after it is enabled in their settings.
 Guest networks, VPNs and some routers may block discovery, so try to connect both devices to the same router without any of these in between.
 
 ## Reporting issues

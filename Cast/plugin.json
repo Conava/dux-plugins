@@ -1,7 +1,7 @@
 {
     "id": "cast",
     "name": "Cast",
-    "description": "Mirror your screen to Chromecast, Google TV and AirPlay devices, and play files, music, playlists, slideshows and links on Chromecast",
+    "description": "Mirror your screen to Chromecast, Google TV and AirPlay devices, and play files, music, playlists, slideshows and links on Chromecast, DLNA and Sonos (the last two need cast-helper 0.5.0 or newer)",
     "version": "0.3.0",
     "author": "Marlon Kranz",
     "type": "composite",
