@@ -52,7 +52,9 @@ PluginSettings {
     // A missing CPU encoder is what to install, so don't also call mirroring unavailable.
     readonly property var explainedIds: deps.some(d => d.id === "gst-plugins-ugly" && d.required && !d.present) ? unfixableIds.filter(id => id !== "gst-plugin-va") : unfixableIds
     readonly property var requiredIds: deps.filter(d => d.required && missingIds.includes(d.id)).map(d => d.id)
-    readonly property bool setupShown: !!service?.setupNeeded || openIds.length > 0 || cpuId !== "" || unfixableIds.length > 0 || !!service?.helperUpdateAvailable
+    // The search port alone is recommended; with a required port closed, the row is under Required.
+    readonly property bool searchPortRecommended: !!service?.firewallReady && !!service?.searchPortClosed
+    readonly property bool setupShown: !!service?.setupNeeded || openIds.length > 0 || cpuId !== "" || unfixableIds.length > 0 || !!service?.helperUpdateAvailable || searchPortRecommended
     // A soft tint, so the button to fix a row is what stands out.
     readonly property color requiredColor: Theme.blend(SettingsMetrics.rowColor, Theme.error, SettingsMetrics.highlightBlend)
     readonly property color recommendedColor: Theme.blend(SettingsMetrics.rowColor, Theme.warning, SettingsMetrics.highlightBlend)
@@ -479,7 +481,8 @@ PluginSettings {
         property string range: ""
         readonly property string previous: service?.previousPorts[proto] ?? ""
         readonly property bool canOffer: !!service?.canChangeRules && previous !== ""
-        readonly property bool needsOpen: canOffer && service.neededPorts.some(p => p.proto === proto) && !service.portOpen(proto, range)
+        // The search port has no field, so it never belongs to an offer.
+        readonly property bool needsOpen: canOffer && service.neededPorts.some(p => p.id !== "search" && p.proto === proto) && !service.portOpen(proto, range)
         readonly property bool canRemove: canOffer && !!service.portRule(proto, previous)
 
         visible: needsOpen || canRemove
@@ -596,6 +599,8 @@ PluginSettings {
                 }] : [])
 
         readonly property bool open: !!service?.firewallOpen
+        // Only the optional port is closed, so say which and what for.
+        readonly property bool searchOnly: done && !!service?.searchPortClosed
 
         iconName: kind === "none" ? "info" : open ? "check_circle" : "shield"
         // Red only when the rules say closed; what can't be read stays neutral.
@@ -603,6 +608,8 @@ PluginSettings {
         title: {
             if (kind === "none")
                 return I18n.trFor("cast", "No firewall detected");
+            if (searchOnly)
+                return I18n.trFor("cast", "Port %1 is not open").arg(service.searchPort);
             if (done)
                 return I18n.trFor("cast", "Firewall");
             return I18n.trFor("cast", "Open the ports in %1").arg(kind);
@@ -612,6 +619,8 @@ PluginSettings {
                 return I18n.trFor("cast", "If your network is filtered elsewhere, open these ports there");
             if (open)
                 return I18n.trFor("cast", "The ports are open");
+            if (searchOnly)
+                return I18n.trFor("cast", "Needed to find DLNA and Sonos devices");
             if (known)
                 return I18n.trFor("cast", "These ports must be open for cast devices to reach this computer");
             return I18n.trFor("cast", "Open these ports in your firewall");
@@ -813,13 +822,21 @@ PluginSettings {
         }
 
         SettingsSectionLabel {
-            visible: missingRecommended.count > 0
+            visible: recommendedGroup.visible
             text: I18n.trFor("cast", "Recommended")
         }
 
         SettingsGroup {
-            visible: missingRecommended.count > 0
+            id: recommendedGroup
+
+            visible: missingRecommended.count > 0 || root.searchPortRecommended
             slotColor: root.recommendedColor
+
+            FirewallRow {
+                visible: root.searchPortRecommended
+                service: root.service
+                iconColor: Theme.warning
+            }
 
             Repeater {
                 id: missingRecommended

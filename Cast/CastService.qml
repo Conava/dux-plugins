@@ -38,6 +38,8 @@ PluginComponent {
     property int helperSpeaks: 0
     // Protocol 9 added DLNA and Sonos devices.
     readonly property bool findsRenderers: helperSpeaks >= 9
+    // Where their answers to the search come in; the helper has no setting for it.
+    readonly property int searchPort: 47831
     readonly property string customHelper: (pluginData.helperPath ?? "").trim().replace(/^~\//, Quickshell.env("HOME") + "/")
     readonly property string installGuide: "https://github.com/Conava/dux-plugins/blob/master/Cast/README.md#1-install-cast-helper"
     // Arch gets the helper from the AUR, which also installs the packages it needs.
@@ -139,6 +141,7 @@ PluginComponent {
     property string lanSubnet: "192.168.0.0/16"
     readonly property var neededPorts: {
         const ports = [{
+                "id": "media",
                 "proto": "tcp",
                 "range": String(mediaPort),
                 "label": "TCP " + mediaPort,
@@ -146,23 +149,36 @@ PluginComponent {
             }];
         if (deps.some(d => d.id === "doubletake" && d.present))
             ports.push({
+                "id": "airplay",
                 "proto": "udp",
                 "range": airplayPorts,
                 "label": "UDP " + airplayPorts,
                 "use": I18n.trFor("cast", "AirPlay mirroring")
             });
+        // Optional: Chromecast and AirPlay work without it, so it never blocks the popout.
+        if (findsRenderers)
+            ports.push({
+                "id": "search",
+                "proto": "udp",
+                "range": String(searchPort),
+                "label": "UDP " + searchPort,
+                "use": I18n.trFor("cast", "Finding DLNA and Sonos devices"),
+                "optional": true
+            });
         return ports;
     }
     // FedoraWorkstation has no mdns service but opens 5353 with its high ports.
-    readonly property bool firewallOpen: !!firewallRules && (firewallMdns || portOpen("udp", "5353")) && neededPorts.every(p => portOpen(p.proto, p.range))
-    readonly property string firewallKey: firewall + " " + neededPorts.map(p => p.proto).join(" ")
+    readonly property bool requiredPortsOpen: !!firewallRules && (firewallMdns || portOpen("udp", "5353")) && neededPorts.every(p => p.optional || portOpen(p.proto, p.range))
+    readonly property bool firewallOpen: requiredPortsOpen && neededPorts.every(p => portOpen(p.proto, p.range))
+    readonly property bool searchPortClosed: findsRenderers && !!firewallRules && !portOpen("udp", String(searchPort))
+    readonly property string firewallKey: firewall + " " + neededPorts.filter(p => !p.optional).map(p => p.proto).join(" ")
     // Only where the rules can be read and changed; anyone else manages them by hand.
     readonly property bool canChangeRules: !!firewallRules && canUseSudo && (firewall === "firewalld" || firewall === "ufw")
     // By protocol, what the ports were before being changed here, to offer removing their rules.
     property var previousPorts: ({})
     // Only rules that can be read and say closed count against the setup; saving
     // another port is a deliberate choice, so that counts as fine too.
-    readonly property bool firewallReady: firewall !== "" && (!firewallRules || firewallOpen || (pluginData.firewallConfirmed ?? "") === firewallKey)
+    readonly property bool firewallReady: firewall !== "" && (!firewallRules || requiredPortsOpen || (pluginData.firewallConfirmed ?? "") === firewallKey)
     readonly property var firewallSteps: firewallStepsFor(neededPorts)
     readonly property string firewallCommand: commandText(firewallSteps)
     readonly property bool helperProblem: helperResolved && (!helperPath || helperOutdated)
@@ -802,8 +818,8 @@ PluginComponent {
     }
 
     // Once the rules say open, a closed port later is news again.
-    onFirewallOpenChanged: {
-        if (firewallOpen && pluginData.firewallConfirmed)
+    onRequiredPortsOpenChanged: {
+        if (requiredPortsOpen && pluginData.firewallConfirmed)
             setSetting("firewallConfirmed", "");
     }
 
@@ -908,13 +924,16 @@ fi`
         if (next[proto] === newRange)
             delete next[proto];
         previousPorts = next;
-        if (firewallOpen)
+        if (requiredPortsOpen)
             confirmFirewall();
     }
 
     // A rule for exactly these ports, which can be removed again.
     function portRule(proto, range) {
         const wanted = portRules(proto, range)[0];
+        // The search port's rule stays, even after another port had the same number.
+        if (findsRenderers && proto === "udp" && range === String(searchPort))
+            return null;
         return (firewallRules ?? []).find(r => r.proto === proto && r.low === wanted.low && r.high === wanted.high && (firewall === "firewalld" || r.source)) ?? null;
     }
 
@@ -1535,7 +1554,7 @@ mkdir -p "\${1%/*}"
 
     // With AirPlay on its way, the firewall step covers its ports too.
     function setupFirewall(ids, full) {
-        const airplay = full && (aurSetup || (ids ?? []).includes("doubletake")) && !neededPorts.some(p => p.proto === "udp");
+        const airplay = full && (aurSetup || (ids ?? []).includes("doubletake")) && !neededPorts.some(p => p.id === "airplay");
         return commandText(firewallStepsFor(neededPorts.concat(airplay ? [{
                     "proto": "udp",
                     "range": airplayPorts

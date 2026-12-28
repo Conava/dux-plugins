@@ -1472,6 +1472,16 @@ PluginComponent {
                 iconName: "wifi"
                 title: I18n.trFor("cast", "Guest networks often hide devices")
             }
+
+            CcListRow {
+                visible: panel.service?.searchPortClosed ?? false
+                iconName: "shield"
+                iconColor: Theme.warning
+                title: I18n.trFor("cast", "Port %1 is not open").arg(panel.service?.searchPort ?? 0)
+                subtitle: I18n.trFor("cast", "Needed to find DLNA and Sonos devices")
+                clickable: true
+                onClicked: panel.openSettings()
+            }
         }
 
         // Quick settings
