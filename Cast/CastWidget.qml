@@ -504,6 +504,10 @@ PluginComponent {
     onCcWidgetToggled: {
         if (service?.toggleFavorite())
             return;
+        if (service?.favorite && !service.canMirror(service.deviceFor(service.favorite))) {
+            ToastService?.showInfo(I18n.trFor("cast", "%1 can't mirror your screen").arg(pluginData.favoriteName ?? ""));
+            return;
+        }
         ToastService?.showInfo(I18n.trFor("cast", "Pin a device in the panel first"));
     }
 
@@ -641,10 +645,10 @@ PluginComponent {
 
         // Where "Send to" plays while nothing casts; the running cast's device otherwise.
         property string sendToId: ""
-        // Files and links go over Chromecast, so "Send to" only offers devices that speak it.
+        // "Send to" only offers devices that take files and links.
         readonly property var mediaDevices: service?.mediaDevices ?? []
         readonly property var sendTarget: session ? (service.canMedia(service.sessionDevice) ? service.sessionDevice : null) : (mediaDevices.find(d => d.id === sendToId) ?? service?.defaultMediaDevice ?? null)
-        readonly property var others: !service ? [] : devices.filter(d => d.id !== session?.device && !(session?.kind === "mirror" && /speaker/.test(service.deviceIcon(d))) && (session?.kind === "mirror" || service.canMedia(d)))
+        readonly property var others: !service ? [] : devices.filter(d => d.id !== session?.device && service.takesCast(d))
 
         property double now: Date.now()
         Timer {
@@ -1241,12 +1245,24 @@ PluginComponent {
                         required property var modelData
 
                         readonly property bool isStarting: panel.service.starting && panel.service.pendingDevice === modelData.id
+                        readonly property bool mirrors: panel.service.canMirror(modelData)
+                        // What a click on a device that can't mirror sends to it.
+                        readonly property string plays: {
+                            if (mirrors)
+                                return "";
+                            return panel.service.protocolsOf(modelData).includes("sonos") ? I18n.trFor("cast", "Plays music and links") : I18n.trFor("cast", "Plays files, music and links");
+                        }
 
                         iconName: panel.service.deviceIcon(modelData)
                         title: modelData.name
-                        subtitle: isStarting ? I18n.trFor("cast", "Connecting...") : (modelData.model ?? "")
+                        subtitle: isStarting ? I18n.trFor("cast", "Connecting...") : [modelData.model, plays].filter(t => t).join(" · ")
                         clickable: !panel.service.starting
-                        onClicked: panel.service.startCast(modelData.id)
+                        onClicked: {
+                            if (mirrors)
+                                panel.service.startCast(modelData.id);
+                            else
+                                panel.sendToId = modelData.id;
+                        }
 
                         // Which protocol mirrors, only for devices that speak both.
                         DButtonGroup {

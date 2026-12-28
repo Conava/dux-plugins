@@ -34,6 +34,10 @@ PluginComponent {
     readonly property string clientId: "dms"
     property bool helperOutdated: false
     property string helperVersion: ""
+    // What the last check reported, 0 before the first one.
+    property int helperSpeaks: 0
+    // Protocol 9 added DLNA and Sonos devices.
+    readonly property bool findsRenderers: helperSpeaks >= 9
     readonly property string customHelper: (pluginData.helperPath ?? "").trim().replace(/^~\//, Quickshell.env("HOME") + "/")
     readonly property string installGuide: "https://github.com/Conava/dux-plugins/blob/master/Cast/README.md#1-install-cast-helper"
     // Arch gets the helper from the AUR, which also installs the packages it needs.
@@ -176,15 +180,23 @@ PluginComponent {
 
     readonly property string favorite: pluginData.favoriteDevice ?? ""
     readonly property var favoriteDevice: devices.find(d => d.id === favorite) ?? null
-    readonly property var sessionDevice: session ? (devices.find(d => d.id === session.device) ?? {
-            "id": session.device,
-            "name": session.name ?? ""
-        }) : null
+    readonly property var sessionDevice: session ? (devices.find(d => d.id === session.device) ?? Object.assign(deviceFor(session.device), {
+                "name": session.name ?? ""
+            })) : null
     // Where "Send to" and the player cast: the running cast, the favorite, or the only device found.
     readonly property var defaultDevice: sessionDevice ?? favoriteDevice ?? (devices.length === 1 ? devices[0] : null)
-    // Files, links and shows go over Chromecast, so AirPlay-only devices can't take them.
+    // AirPlay-only devices can't take files, links and shows.
     readonly property var mediaDevices: devices.filter(d => canMedia(d))
-    readonly property var defaultMediaDevice: [sessionDevice, favoriteDevice].find(d => d && canMedia(d)) ?? (mediaDevices.length === 1 ? mediaDevices[0] : null)
+    readonly property var defaultMediaDevice: {
+        const chosen = [sessionDevice, favoriteDevice].find(d => d && canMedia(d));
+        if (chosen)
+            return chosen;
+        if (mediaDevices.length === 1)
+            return mediaDevices[0];
+        // Speakers showing up next to the only Chromecast don't change the target.
+        const casts = mediaDevices.filter(d => protocolsOf(d).includes("chromecast"));
+        return casts.length === 1 ? casts[0] : null;
+    }
 
     // Seconds per photo; 0 is manual, where photos change only on next and previous.
     readonly property int slideshowInterval: {
@@ -278,12 +290,19 @@ PluginComponent {
         let next = null;
         for (const d of list) {
             const known = knownDevices[d.id];
-            if (known && known.name === d.name)
+            // A TV with AirPlay and DLNA can show up with one of them only, so they add up.
+            const protocols = (known?.protocols ?? []).slice();
+            for (const protocol of protocolsOf(d)) {
+                if (!protocols.includes(protocol))
+                    protocols.push(protocol);
+            }
+            if (known && known.name === d.name && protocols.length === known.protocols?.length)
                 continue;
             next = next ?? Object.assign({}, knownDevices);
             next[d.id] = {
                 "name": d.name,
-                "model": d.model ?? ""
+                "model": d.model ?? "",
+                "protocols": protocols
             };
         }
         if (!next)
@@ -378,8 +397,33 @@ PluginComponent {
         });
     }
 
+    // The listed device, else what is remembered of it, such as while the helper is off.
+    function deviceFor(deviceId) {
+        return devices.find(d => d.id === deviceId) ?? Object.assign({
+            "id": deviceId
+        }, knownDevices[deviceId]);
+    }
+
     function canMedia(device) {
-        return protocolsOf(device).includes("chromecast");
+        return protocolsOf(device).some(p => ["chromecast", "dlna", "sonos"].includes(p));
+    }
+
+    function canMirror(device) {
+        return protocolsOf(device).some(p => ["chromecast", "airplay"].includes(p));
+    }
+
+    // Whether the running cast can move to the device.
+    function takesCast(device) {
+        if (session?.kind === "mirror")
+            return canMirror(device) && !/speaker/.test(deviceIcon(device));
+        if (!canMedia(device))
+            return false;
+        const protocols = protocolsOf(device);
+        if (protocols.includes("chromecast") || sessionQueue.length === 0)
+            return true;
+        // DLNA and Sonos have no YouTube app, and Sonos plays sound only. A link can be either.
+        const playable = protocols.includes("sonos") ? ["audio", "link"] : ["audio", "link", "video", "image"];
+        return sessionQueue.some(e => playable.includes(e.kind));
     }
 
     // Both Chromecast and AirPlay: the user picks which one mirrors.
@@ -388,11 +432,15 @@ PluginComponent {
         return protocols.includes("chromecast") && protocols.includes("airplay");
     }
 
-    // How a device mirrors: its remembered choice, AirPlay when that's all it speaks, else Chromecast.
+    // How a device mirrors: its remembered choice where it speaks both, else the one it has.
+    // Undefined for a device never seen, which leaves it to the helper.
     function mirrorProtocol(device) {
-        if (!canMedia(device))
-            return "airplay";
-        return hasBothProtocols(device) ? ((pluginData.mirrorProtocol ?? {})[device.id] ?? "chromecast") : "chromecast";
+        const choice = (pluginData.mirrorProtocol ?? {})[device.id];
+        if (!device.protocols && !device.protocol)
+            return choice;
+        if (hasBothProtocols(device))
+            return choice ?? "chromecast";
+        return protocolsOf(device).includes("airplay") ? "airplay" : "chromecast";
     }
 
     function setMirrorProtocol(deviceId, protocol) {
@@ -407,9 +455,18 @@ PluginComponent {
     function deviceIcon(device) {
         if (!device)
             return "cast";
-        if (!canMedia(device))
-            return "airplay";
+        const protocols = protocolsOf(device);
         const model = device.model ?? "";
+        if (protocols.includes("sonos"))
+            return device.speakers > 1 ? "speaker_group" : "speaker";
+        if (!protocols.includes("chromecast")) {
+            if (protocols.includes("airplay"))
+                return "airplay";
+            // A DLNA device can be a TV or a hi-fi, and only some say which.
+            if (/\btv\b|television|bravia/i.test(model + " " + (device.name ?? "")))
+                return "tv";
+            return /speaker|audio|soundbar/i.test(model) ? "speaker" : "cast";
+        }
         if (/group/i.test(model))
             return "speaker_group";
         if (/hub|display/i.test(model))
@@ -477,9 +534,9 @@ PluginComponent {
 
     function startCast(deviceId) {
         const [lines, fps, kbps] = quality();
-        const device = devices.find(d => d.id === deviceId) ?? {
-            "id": deviceId
-        };
+        const device = deviceFor(deviceId);
+        if (!canMirror(device))
+            return;
         // Starting first keeps the helper wanted while the popout closes.
         begin(deviceId);
         portalMayOpen();
@@ -678,8 +735,11 @@ PluginComponent {
     }
 
     function moveTo(deviceId) {
-        if (session?.kind === "mirror")
+        if (session?.kind === "mirror") {
+            if (!canMirror(deviceFor(deviceId)))
+                return;
             portalMayOpen();
+        }
         send({
             "cmd": "move",
             "device": deviceId
@@ -701,7 +761,7 @@ PluginComponent {
             stopCast();
             return true;
         }
-        if (!favorite)
+        if (!favorite || !canMirror(deviceFor(favorite)))
             return false;
         startCast(favorite);
         return true;
@@ -1970,6 +2030,7 @@ fi`
                 helper.stdinEnabled = false;
                 return;
             }
+            helperSpeaks = msg.protocol ?? 1;
             helperVersion = msg.version ?? "";
             checked = true;
             return;
@@ -2082,6 +2143,7 @@ fi`
             missing = [];
             helperEncoder = "";
             helperVersion = "";
+            helperSpeaks = 0;
             checked = false;
         }
         ensureRunningIfWanted();
@@ -3489,7 +3551,9 @@ fi`
                                 SettingsRow {
                                     id: deviceRow
 
-                                    readonly property var labels: win.service.deviceLabels(win.service.mediaDevices)
+                                    // While the show plays, picking a device moves it there.
+                                    readonly property var choices: win.service.showingLibrary ? win.service.mediaDevices.filter(d => d.id === win.device?.id || win.service.takesCast(d)) : win.service.mediaDevices
+                                    readonly property var labels: win.service.deviceLabels(choices)
 
                                     body: Row {
                                         width: parent.width
@@ -3508,9 +3572,9 @@ fi`
                                             dropdownWidth: parent.width - Theme.iconSize - parent.spacing
                                             emptyText: I18n.trFor("cast", "No cast devices")
                                             options: deviceRow.labels
-                                            currentValue: deviceRow.labels[win.service.mediaDevices.findIndex(d => d.id === win.device?.id)] ?? ""
+                                            currentValue: deviceRow.labels[deviceRow.choices.findIndex(d => d.id === win.device?.id)] ?? ""
                                             onValueChanged: value => {
-                                                const target = win.service.mediaDevices[deviceRow.labels.indexOf(value)];
+                                                const target = deviceRow.choices[deviceRow.labels.indexOf(value)];
                                                 if (!target)
                                                     return;
                                                 win.service.playerDeviceId = target.id;
