@@ -135,7 +135,7 @@ Changes to the protocol are additive, so a client works with any helper whose pr
 
 - Release channel: `master`. `dms plugins update` and the update button in Settings pull its HEAD, so nothing lands there that does not load cleanly.
 - Version: bump `version` in `plugin.json` with every user-facing change (semver).
-- Commits: Conventional Commits, `kind(area): short what and why`, with the plugin folder in lowercase as the area, e.g. `fix(mywidget): hide the pill when offline`. Repo-wide changes use `repo` as the area. A breaking change gets a `!` and a `BREAKING CHANGE:` footer. Commit bodies put each sentence on its own line.
+- Commits: Conventional Commits, `kind(area): summary`, with the plugin folder in lowercase as the area, e.g. `fix(mywidget): hide the pill when offline`. The summary is one short plain phrase of about 50 characters, without the reason or a list of everything in it. Repo-wide changes use `repo` as the area. A breaking change gets a `!` and a `BREAKING CHANGE:` footer. Commit bodies put each sentence on its own line.
 - Scope: one plugin per PR.
 - Releases: for every plugin version on `master` without a release, a workflow creates the tag `<id>-v<version>` and a draft release.
   The owner edits and publishes the draft.
