@@ -55,7 +55,7 @@ Existing translations are kept.
 - Checks: `./dev check` has to pass, otherwise CI fails.
 - Testing: test the change in the running shell, on a horizontal and a vertical bar, in light and dark mode, and with the plugin disabled and enabled again. Mention the compositor and distribution in the PR, and for Cast also the GPU and the cast device.
 - Screenshots: required for every visual change.
-- Commits: `<plugin folder in lowercase>: short lowercase summary`, e.g. `cast: hide devices that cannot mirror`. Changes to the repository itself use `repo:`.
+- Commits: [Conventional Commits](https://www.conventionalcommits.org) with the plugin folder in lowercase as the scope, e.g. `fix(cast): hide devices that cannot mirror`. Changes to the repository itself use the scope `repo`.
 - Helper changes: if a Cast change also requires a change in cast-helper, open that PR in cast-helper and link both PRs.
 
 ## Reporting bugs
