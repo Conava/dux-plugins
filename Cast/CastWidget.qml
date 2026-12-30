@@ -470,15 +470,31 @@ PluginComponent {
                 }
             }
 
-            DevicePanel {
-                width: parent.width
-                service: root.service
-                parentPopout: popout.parentPopout
-                shown: popout.parentPopout?.shouldBeVisible ?? true
-                onOpenSettings: {
-                    if (popout.closePopout)
-                        popout.closePopout();
-                    root.openSettings();
+            // The shell doesn't keep a plugin popout on the screen. The device
+            // lists shrink first, and the whole panel scrolls if that isn't enough.
+            ScrollArea {
+                id: body
+
+                // 0 until the popout knows its screen.
+                readonly property real screenRoom: popout.parentPopout?.maxBodyHeight ?? 0
+
+                shown: panel.shown
+                // A list inside has to scroll to the focused row before this does.
+                deferReveal: true
+                maxHeight: screenRoom > 0 ? screenRoom - PopoutMetrics.contentPadding * 2 - popout.headerHeight - popout.detailsHeight : Infinity
+
+                DevicePanel {
+                    id: panel
+                    width: parent.width
+                    maxHeight: body.maxHeight
+                    service: root.service
+                    parentPopout: popout.parentPopout
+                    shown: popout.parentPopout?.shouldBeVisible ?? true
+                    onOpenSettings: {
+                        if (popout.closePopout)
+                            popout.closePopout();
+                        root.openSettings();
+                    }
                 }
             }
         }
@@ -576,33 +592,20 @@ PluginComponent {
         }
     }
 
-    // Holds a CcGroup and scrolls it once it grows past maxHeight. The group
-    // sits inside the flickable because a SettingsGroup lays out its own rows.
-    component CappedList: DFlickable {
-        id: capped
+    // Scrolls its content once that grows past maxHeight.
+    component ScrollArea: DFlickable {
+        id: area
 
         // False while the owning popout is closed, which `visible` does not report for
         // popouts that stay alive.
         property bool shown: true
-        property bool limit: true
-        // The wrapped CcGroup. The list stops at the bottom edge of its maxRows-th
-        // row, from the group's own layout, so rows of any height count.
-        property var group: null
-        readonly property int maxRows: 5
-        readonly property real maxHeight: group && group.slots.length > maxRows ? group.slots[maxRows - 1].y + group.slots[maxRows - 1].height : Infinity
+        property real maxHeight: Infinity
+        property bool deferReveal: false
         readonly property bool overflowing: contentHeight > height
         readonly property Item windowFocusItem: Window.activeFocusItem
 
-        width: parent.width
-        contentWidth: width
-        contentHeight: contentItem.childrenRect.height
-        height: limit ? Math.min(contentHeight, maxHeight) : contentHeight
-        clip: overflowing
-        interactive: overflowing
-        wheelEnabled: overflowing
-
         // Keep a keyboard-focused row in view.
-        onWindowFocusItemChanged: {
+        function revealFocus() {
             const item = windowFocusItem;
             if (!shown || !overflowing || !item)
                 return;
@@ -614,6 +617,52 @@ PluginComponent {
                 return;
             }
         }
+
+        width: parent.width
+        contentWidth: width
+        contentHeight: contentItem.childrenRect.height
+        height: Math.min(contentHeight, maxHeight)
+        clip: overflowing
+        interactive: overflowing
+        wheelEnabled: overflowing
+
+        onWindowFocusItemChanged: {
+            if (deferReveal)
+                Qt.callLater(revealFocus);
+            else
+                revealFocus();
+        }
+    }
+
+    // Holds a CcGroup and stops after maxRows rows, or earlier where there is less
+    // room. The group sits inside the flickable because a SettingsGroup lays out
+    // its own rows.
+    component CappedList: ScrollArea {
+        id: capped
+
+        property bool limit: true
+        property real room: Infinity
+        // The wrapped CcGroup. The list stops at the bottom edge of a row, from
+        // the group's own layout, so rows of any height count.
+        property var group: null
+        readonly property int maxRows: 5
+        // Shrinking further would leave hardly any list to scroll.
+        readonly property int minRows: 2
+
+        function rowsHeight(rows) {
+            if (!group || group.slots.length <= rows)
+                return contentHeight;
+            return group.slots[rows - 1].y + group.slots[rows - 1].height;
+        }
+
+        function fittingHeight() {
+            let rows = maxRows;
+            while (rows > minRows && rowsHeight(rows) > room)
+                rows--;
+            return rowsHeight(rows);
+        }
+
+        maxHeight: limit ? fittingHeight() : Infinity
     }
 
     // Device list, now playing and cast controls, shared by the popout and the
@@ -627,6 +676,16 @@ PluginComponent {
         property bool showSettingsRow: false
         // The Control Center detail scrolls as a whole, so it turns the cap off.
         property bool capLists: true
+        // The device lists get what the rest of the panel leaves of this.
+        property real maxHeight: Infinity
+        readonly property real listRoom: {
+            let room = maxHeight;
+            for (const child of visibleChildren) {
+                if (child !== deviceList && child !== moveList && child.height > 0)
+                    room -= child.height + spacing;
+            }
+            return room;
+        }
         // A dropdown's menu is its own window. Registering it with the host's
         // tracker keeps the popout or Control Center open while it's clicked.
         property var transientSurfaceTracker: parentPopout ? parentPopout.transientSurfaceTracker : (PopoutService.controlCenterPopout?.transientSurfaceTracker ?? null)
@@ -1227,7 +1286,10 @@ PluginComponent {
 
         // Devices, when nothing casts
         CappedList {
+            id: deviceList
+
             limit: panel.capLists
+            room: panel.listRoom
             shown: panel.shown
             group: deviceGroup
             visible: panel.ready && !panel.session && deviceRepeater.count > 0
@@ -1319,7 +1381,10 @@ PluginComponent {
         }
 
         CappedList {
+            id: moveList
+
             limit: panel.capLists
+            room: panel.listRoom
             shown: panel.shown
             group: moveGroup
             visible: panel.ready && !!panel.session && !panel.connecting && panel.others.length > 0
