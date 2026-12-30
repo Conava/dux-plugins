@@ -515,7 +515,7 @@ PluginSettings {
                     visible: portOffer.canRemove
                     buttonHeight: Theme.buttonHeightXS
                     iconName: "delete"
-                    text: I18n.trFor("cast", "Remove the rule for port %1").arg(portOffer.previous)
+                    text: I18n.trFor("cast", "Remove rule for port %1").arg(portOffer.previous)
                     backgroundColor: Theme.secondaryContainer
                     textColor: Theme.onSecondaryContainer
                     onClicked: portOffer.service.removePortRule(portOffer.proto, portOffer.previous)
@@ -612,18 +612,18 @@ PluginSettings {
                 return I18n.trFor("cast", "Port %1 is not open").arg(service.searchPort);
             if (done)
                 return I18n.trFor("cast", "Firewall");
-            return I18n.trFor("cast", "Open the ports in %1").arg(kind);
+            return I18n.trFor("cast", "Open ports in %1").arg(kind);
         }
         subtitle: {
             if (kind === "none")
-                return I18n.trFor("cast", "If your network is filtered elsewhere, open these ports there");
+                return I18n.trFor("cast", "Open these ports in any other firewall on the network");
             if (open)
                 return I18n.trFor("cast", "The ports are open");
             if (searchOnly)
                 return I18n.trFor("cast", "Needed to find DLNA and Sonos devices");
             if (known)
-                return I18n.trFor("cast", "These ports must be open for cast devices to reach this computer");
-            return I18n.trFor("cast", "Open these ports in your firewall");
+                return I18n.trFor("cast", "Devices need these ports to reach this computer");
+            return I18n.trFor("cast", "Open these ports in the firewall");
         }
 
         body: Column {
@@ -695,7 +695,7 @@ PluginSettings {
                 iconName: "upgrade"
                 iconColor: Theme.warning
                 title: I18n.trFor("cast", "New Cast helper available")
-                subtitle: I18n.trFor("cast", "Updating is highly recommended. Version %1 remains compatible, but some features may be unavailable").arg(root.service?.helperVersion ?? "")
+                subtitle: I18n.trFor("cast", "Updating is recommended. Version %1 still works, but some features may be missing.").arg(root.service?.helperVersion ?? "")
 
                 body: HelperActions {
                     width: parent.width
@@ -729,7 +729,7 @@ PluginSettings {
                 height: setupCards.sideBySide ? setupCards.cardHeight : implicitHeight
                 service: root.service
                 heading: I18n.trFor("cast", "Full setup")
-                text: I18n.trFor("cast", "Setup all")
+                text: I18n.trFor("cast", "Set up all")
                 ids: root.openIds
                 full: true
             }
@@ -741,7 +741,7 @@ PluginSettings {
                 height: setupCards.sideBySide ? setupCards.cardHeight : implicitHeight
                 service: root.service
                 heading: I18n.trFor("cast", "Required only")
-                text: I18n.trFor("cast", "Setup required")
+                text: I18n.trFor("cast", "Set up required")
                 ids: root.requiredIds
             }
         }
@@ -762,7 +762,7 @@ PluginSettings {
             visible: !root.service?.knownDistro && (root.service?.packagesFor(root.openIds).length ?? 0) > 0
 
             SettingsRow {
-                title: I18n.trFor("cast", "Install with your package manager: %1").arg(root.service?.packagesFor(root.openIds).join(" ") ?? "")
+                title: I18n.trFor("cast", "Install with: %1").arg(root.service?.packagesFor(root.openIds).join(" ") ?? "")
 
                 DButton {
                     anchors.verticalCenter: parent.verticalCenter
@@ -794,7 +794,7 @@ PluginSettings {
                 iconName: "memory"
                 iconColor: Theme.error
                 title: root.service?.helperOutdated ? I18n.trFor("cast", "Cast helper is outdated") : I18n.trFor("cast", "Cast helper not installed")
-                subtitle: root.deps.length > 0 ? I18n.trFor("cast", "Required for all casting features") : I18n.trFor("cast", "Required for all casting features. Other packages are checked once it is installed")
+                subtitle: root.deps.length > 0 ? I18n.trFor("cast", "Required for casting") : I18n.trFor("cast", "Required for casting. Other packages are checked after installation.")
 
                 body: HelperActions {
                     width: parent.width
@@ -1024,7 +1024,7 @@ PluginSettings {
                     iconName: "info"
                     iconSize: Theme.iconSizeMedium
                     iconColor: Theme.surfaceVariantText
-                    tooltipText: I18n.trFor("cast", "Lower reacts faster; higher plays smoother on a weak network")
+                    tooltipText: I18n.trFor("cast", "Lower responds faster, higher is smoother on weak networks")
                 }
             }
         }
@@ -1188,7 +1188,7 @@ PluginSettings {
 
                 iconName: "folder_open"
                 text: I18n.trFor("cast", "Helper path")
-                description: I18n.trFor("cast", "Only needed for a helper outside PATH and ~/.local/share/dms/cast/bin")
+                description: I18n.trFor("cast", "Only for a helper in a custom location")
                 placeholderText: "cast-helper"
                 value: saved
                 onSavedChanged: edited = saved
@@ -1267,7 +1267,7 @@ PluginSettings {
             SettingsToggleRow {
                 iconName: "manage_search"
                 text: I18n.trFor("cast", "Detailed logging")
-                description: I18n.trFor("cast", "Records more detail in the logs. Enable it before reproducing an issue")
+                description: I18n.trFor("cast", "Enable before reproducing an issue")
                 checked: root.value("detailedLogging", false)
                 onToggled: checked => root.save("detailedLogging", checked)
             }
@@ -1275,7 +1275,7 @@ PluginSettings {
             SettingsRow {
                 iconName: "bug_report"
                 title: I18n.trFor("cast", "Bug report")
-                subtitle: I18n.trFor("cast", "Collects logs and system details for a bug report. It may contain device names, local addresses and file names. Review it before sharing, and attach a screenshot for visual issues")
+                subtitle: I18n.trFor("cast", "Collects logs and system details. May include device names, local addresses and file names, so review before sharing. Attach a screenshot for visual issues.")
 
                 body: Row {
                     spacing: Theme.spacingS

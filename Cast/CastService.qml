@@ -93,13 +93,13 @@ PluginComponent {
     // Shown right above every button that installs or changes something.
     readonly property string helperDisclaimer: {
         if (helperMethod === "download")
-            return I18n.trFor("cast", "Downloads cast-helper %1 from github.com/Conava/cast-helper and runs it on this computer. It is not an official part of Dux Shell. The download is verified against the release checksums.").arg(helperRelease);
+            return I18n.trFor("cast", "Downloads cast-helper %1 from github.com/Conava/cast-helper, verifies its checksum and runs it.").arg(helperRelease);
         if (helperMethod === "aur")
-            return I18n.trFor("cast", "Installs cast-helper from the AUR in a terminal. It is not an official part of Dux Shell.");
+            return I18n.trFor("cast", "Installs cast-helper from the AUR in a terminal.");
         return "";
     }
-    readonly property string setupDisclaimer: I18n.trFor("cast", "Runs in a terminal. Your password is required.")
-    readonly property string firewallDisclaimer: I18n.trFor("cast", "Changes your firewall rules in a terminal. Your password is required.")
+    readonly property string setupDisclaimer: I18n.trFor("cast", "Runs in a terminal. Requires the password.")
+    readonly property string firewallDisclaimer: I18n.trFor("cast", "Changes firewall rules in a terminal. Requires the password.")
     property bool helperUpdating: false
     property bool _swappingHelper: false
 
@@ -1494,11 +1494,11 @@ mkdir -p "\${1%/*}"
         case "nvidiaOnly":
             return I18n.trFor("cast", "Update cast-helper to use the NVIDIA GPU");
         case "nvidiaDriver":
-            return I18n.trFor("cast", "NVIDIA's driver with NVENC is missing");
+            return I18n.trFor("cast", "NVIDIA driver with NVENC is missing");
         case "nvidiaEncoder":
-            return I18n.trFor("cast", "The NVIDIA driver offers no video encoder");
+            return I18n.trFor("cast", "NVIDIA driver has no video encoder");
         default:
-            return brief || dep.hint ? I18n.trFor("cast", "Your GPU driver can't encode H.264 or HEVC") : I18n.trFor("cast", "Your GPU driver can't encode H.264 or HEVC. Check that its VA-API driver is up to date");
+            return brief || dep.hint ? I18n.trFor("cast", "GPU driver can't encode H.264 or HEVC") : I18n.trFor("cast", "GPU driver can't encode H.264 or HEVC. Check for a VA-API driver update.");
         }
     }
 
@@ -1721,7 +1721,7 @@ fi`
         switch (hint) {
         case "rpmfusionVA":
             return {
-                "text": I18n.trFor("cast", "Hardware video encoding needs the drivers from RPM Fusion"),
+                "text": I18n.trFor("cast", "Hardware video encoding needs RPM Fusion drivers"),
                 "commands": [
                     {
                         "label": "AMD",
@@ -1760,7 +1760,7 @@ fi`
             };
         case "noPackage":
             return {
-                "text": I18n.trFor("cast", "Not available in the repositories of this distribution"),
+                "text": I18n.trFor("cast", "Not in this distribution's repositories"),
                 "commands": []
             };
         case "rpmfusionHeif":
@@ -1850,40 +1850,40 @@ fi`
         case "portalDenied":
             return I18n.trFor("cast", "Screen sharing was cancelled");
         case "deviceLost":
-            return I18n.trFor("cast", "Lost the connection to the cast device");
+            return I18n.trFor("cast", "Lost connection to the device");
         case "deviceNotFound":
-            return I18n.trFor("cast", "The cast device is no longer on the network");
+            return I18n.trFor("cast", "The device left the network");
         case "launchRefused":
-            return I18n.trFor("cast", "The cast device refused the cast");
+            return I18n.trFor("cast", "The device refused the cast");
         case "authorizationTimeout":
-            return I18n.trFor("cast", "The cast wasn't accepted on the device in time");
+            return I18n.trFor("cast", "The device didn't accept the cast in time");
         case "encoderMissing":
             return I18n.trFor("cast", "No video encoder found for this device");
         case "pipelineFailed":
             return I18n.trFor("cast", "Screen capture stopped unexpectedly");
         case "unsupportedFile":
-            return I18n.trFor("cast", "This file can't be played on the cast device");
+            return I18n.trFor("cast", "The device can't play this file");
         case "loadFailed":
-            return I18n.trFor("cast", "The cast device couldn't play this file");
+            return I18n.trFor("cast", "Playback failed on the device");
         case "receiverStopped":
-            return I18n.trFor("cast", "The cast was ended on the device");
+            return I18n.trFor("cast", "Casting was stopped on the device");
         case "serverUnreachable":
-            return I18n.trFor("cast", "The cast device can't reach this computer");
+            return I18n.trFor("cast", "The device can't reach this computer");
         case "convertFailed":
-            return I18n.trFor("cast", "Preparing the video for the device failed");
+            return I18n.trFor("cast", "Failed to prepare the video");
         case "portInUse":
-            return I18n.trFor("cast", "The port for playing files is already in use");
+            return I18n.trFor("cast", "The media port is already in use");
         case "airplayFailed":
             return I18n.trFor("cast", "AirPlay connection failed");
         case "airplayNoMedia":
-            return findsRenderers ? I18n.trFor("cast", "This device can't play files and links") : I18n.trFor("cast", "Files and links play over Chromecast only");
+            return findsRenderers ? I18n.trFor("cast", "This device can't play files and links") : I18n.trFor("cast", "Files and links require Chromecast");
         case "youtubeFailed":
-            return I18n.trFor("cast", "YouTube didn't start on the cast device");
+            return I18n.trFor("cast", "YouTube didn't start on the device");
         case "unsupportedLink":
             // From protocol 9 also a stream, a playlist or a YouTube link the device can't play.
-            return findsRenderers ? I18n.trFor("cast", "This link can't be played on the cast device") : I18n.trFor("cast", "Only http and https links can be played");
+            return findsRenderers ? I18n.trFor("cast", "This link can't be played on the device") : I18n.trFor("cast", "Only http and https links can be played");
         case "youtubeInQueue":
-            return findsRenderers ? I18n.trFor("cast", "This link can't be played on the cast device") : I18n.trFor("cast", "Casting failed");
+            return findsRenderers ? I18n.trFor("cast", "This link can't be played on the device") : I18n.trFor("cast", "Casting failed");
         case "busy":
             return ownerName ? I18n.trFor("cast", "%1 is already casting").arg(ownerName) : I18n.trFor("cast", "Already casting");
         case "helperCrashed":
@@ -1906,7 +1906,7 @@ fi`
             return I18n.trFor("cast", "Pick another port in the settings");
         case "pipelineFailed":
             // Only set for a PipeWire older than 1.6.
-            return err.pipewire ? I18n.trFor("cast", "PipeWire %1 can cause this. Upgrade to 1.6 or newer for full support.").arg(err.pipewire) : "";
+            return err.pipewire ? I18n.trFor("cast", "PipeWire %1 can cause this. Use 1.6 or newer for full support.").arg(err.pipewire) : "";
         default:
             // The helper's own detail is English and stays in the log.
             return "";
@@ -2890,7 +2890,7 @@ fi`
 
                             DMenuItem {
                                 iconName: "add"
-                                text: I18n.trFor("cast", "Start New Show")
+                                text: I18n.trFor("cast", "New show")
                                 onClicked: {
                                     showMenu.close();
                                     win.service.newShow();
@@ -2968,7 +2968,7 @@ fi`
                     CcEmptyState {
                         width: parent.width
                         iconName: "photo_library"
-                        title: I18n.trFor("cast", "Show something on %1").arg(win.deviceName)
+                        title: I18n.trFor("cast", "Start a show on %1").arg(win.deviceName)
                     }
 
                     Row {
@@ -3301,7 +3301,7 @@ fi`
                                 anchors.centerIn: parent
                                 width: parent.width - Theme.spacingXL * 2
                                 iconName: "add_photo_alternate"
-                                title: I18n.trFor("cast", "Add files or a folder to this show")
+                                title: I18n.trFor("cast", "Add to this show")
                             }
                         }
 
@@ -3408,7 +3408,7 @@ fi`
                                     body: DButton {
                                         buttonHeight: Theme.buttonHeightXS
                                         iconName: "arrow_back"
-                                        text: I18n.trFor("cast", "Back to the running show")
+                                        text: I18n.trFor("cast", "Back to current show")
                                         backgroundColor: Theme.secondaryContainer
                                         textColor: Theme.onSecondaryContainer
                                         onClicked: win.service.openRecent(win.service.playingShow)
@@ -3430,7 +3430,7 @@ fi`
                                         DTextField {
                                             id: nameField
                                             width: parent.width - saveButton.width - parent.spacing
-                                            placeholderText: I18n.trFor("cast", "Name this show")
+                                            placeholderText: I18n.trFor("cast", "Show name")
                                             text: win.service.library.saved
                                             onAccepted: win.service.saveShow(text)
                                         }
@@ -3535,7 +3535,7 @@ fi`
 
                                     // Off, the show or the current item, once more or until stopped.
                                     readonly property var choices: [["", 0], ["show", 1], ["show", 0], ["item", 1], ["item", 0]]
-                                    readonly property var labels: [I18n.trFor("cast", "Repeat off"), I18n.trFor("cast", "Show once more"), I18n.trFor("cast", "Loop the show"), I18n.trFor("cast", "Item once more"), I18n.trFor("cast", "Loop this item")]
+                                    readonly property var labels: [I18n.trFor("cast", "Repeat off"), I18n.trFor("cast", "Repeat show once"), I18n.trFor("cast", "Repeat show"), I18n.trFor("cast", "Repeat item once"), I18n.trFor("cast", "Repeat item")]
 
                                     body: Row {
                                         width: parent.width

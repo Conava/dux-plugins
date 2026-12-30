@@ -521,7 +521,7 @@ PluginComponent {
         if (service?.toggleFavorite())
             return;
         if (service?.favorite && !service.canMirror(service.deviceFor(service.favorite))) {
-            ToastService?.showInfo(I18n.trFor("cast", "%1 can't mirror your screen").arg(pluginData.favoriteName ?? ""));
+            ToastService?.showInfo(I18n.trFor("cast", "%1 can't mirror the screen").arg(pluginData.favoriteName ?? ""));
             return;
         }
         ToastService?.showInfo(I18n.trFor("cast", "Pin a device in the panel first"));
@@ -733,7 +733,7 @@ PluginComponent {
             if (!hasLink)
                 return;
             if (!sendTarget) {
-                ToastService?.showInfo(I18n.trFor("cast", "Pick a cast device first"));
+                ToastService?.showInfo(I18n.trFor("cast", "Select a device first"));
                 return;
             }
             service.playLink(sendTarget.id, link.trim());
@@ -742,7 +742,7 @@ PluginComponent {
 
         function pickFile() {
             if (!sendTarget) {
-                ToastService?.showInfo(I18n.trFor("cast", "Pick a cast device first"));
+                ToastService?.showInfo(I18n.trFor("cast", "Select a device first"));
                 return;
             }
             pickDevice = sendTarget.id;
@@ -794,7 +794,7 @@ PluginComponent {
             id: fileBrowserLoader
             active: false
             sourceComponent: FileBrowserSurfaceModal {
-                browserTitle: I18n.trFor("cast", "Play on the cast device")
+                browserTitle: I18n.trFor("cast", "Play on device")
                 bucket: "cast"
                 filters: panel.service ? panel.service.pickerFilters.concat(["*"]) : ["*"]
                 parentPopout: panel.parentPopout
@@ -821,7 +821,7 @@ PluginComponent {
             visible: panel.needsSetup
             iconName: "build"
             title: I18n.trFor("cast", "Finish setting up Cast")
-            subtitle: I18n.trFor("cast", "Complete the setup in the settings")
+            subtitle: I18n.trFor("cast", "Complete setup in the settings")
 
             DButton {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -839,7 +839,7 @@ PluginComponent {
                 iconName: "upgrade"
                 iconColor: Theme.warning
                 title: I18n.trFor("cast", "New Cast helper available")
-                subtitle: I18n.trFor("cast", "Updating is highly recommended. Version %1 remains compatible, but some features may be unavailable").arg(panel.service?.helperVersion ?? "")
+                subtitle: I18n.trFor("cast", "Updating is recommended. Version %1 still works, but some features may be missing.").arg(panel.service?.helperVersion ?? "")
 
                 body: Column {
                     width: parent.width
@@ -1020,7 +1020,7 @@ PluginComponent {
                 subtitle: {
                     if (warning?.code === "airplaySound")
                         return I18n.trFor("cast", "AirPlay would set the device to full volume");
-                    return warning?.missing?.length ? I18n.trFor("cast", "Install %1 to play it only on the cast device").arg(panel.service.packagesFor(warning.missing).join(", ")) : "";
+                    return warning?.missing?.length ? I18n.trFor("cast", "Install %1 to play it only on the device").arg(panel.service.packagesFor(warning.missing).join(", ")) : "";
                 }
 
                 body: Column {
@@ -1245,7 +1245,7 @@ PluginComponent {
                     visible: !(panel.service?.isLink ?? true) && !(panel.service?.preparing ?? true)
                     buttonHeight: Theme.buttonHeightXS
                     iconName: "view_carousel"
-                    text: panel.service?.queueFromLibrary ? I18n.trFor("cast", "Open the player") : I18n.trFor("cast", "Open in player")
+                    text: panel.service?.queueFromLibrary ? I18n.trFor("cast", "Open player") : I18n.trFor("cast", "Open in player")
                     backgroundColor: Theme.secondaryContainer
                     textColor: Theme.onSecondaryContainer
                     onClicked: panel.openPlayer(panel.service.queueFromLibrary ? "" : (panel.service.currentItem?.path ?? ""))
@@ -1403,10 +1403,10 @@ PluginComponent {
                         title: modelData.name
                         subtitle: {
                             if (panel.service.isQueue)
-                                return I18n.trFor("cast", "Move the slideshow here");
+                                return I18n.trFor("cast", "Move slideshow here");
                             if (panel.isMedia)
                                 return I18n.trFor("cast", "Move playback here");
-                            return I18n.trFor("cast", "Move the cast here");
+                            return I18n.trFor("cast", "Move cast here");
                         }
                         clickable: true
                         onClicked: panel.service.moveTo(modelData.id)
@@ -1448,7 +1448,7 @@ PluginComponent {
                         variant: "tonal"
                         iconName: "play_arrow"
                         enabled: panel.hasLink
-                        Accessible.name: I18n.trFor("cast", "Play the link")
+                        Accessible.name: I18n.trFor("cast", "Play link")
                         onClicked: panel.playLink()
                     }
                 }
@@ -1464,7 +1464,7 @@ PluginComponent {
             CcListRow {
                 visible: !panel.isMedia
                 iconName: "playlist_play"
-                title: I18n.trFor("cast", "Open the player")
+                title: I18n.trFor("cast", "Open player")
                 clickable: true
                 onClicked: panel.openPlayer("")
 
@@ -1513,7 +1513,7 @@ PluginComponent {
 
         CcSectionLabel {
             visible: hintGroup.visible
-            text: I18n.trFor("cast", "Can't find yours?")
+            text: I18n.trFor("cast", "Device not listed?")
         }
 
         CcGroup {
@@ -1529,7 +1529,7 @@ PluginComponent {
                     iconName: "tv"
                     iconColor: Theme.warning
                     title: I18n.trFor("cast", "Cast is not available on %1").arg(modelData)
-                    subtitle: I18n.trFor("cast", "Check the TV's network connection and that Chromecast built-in or Google Cast Receiver is enabled in its system apps")
+                    subtitle: I18n.trFor("cast", "Check the TV's network and enable Chromecast built-in or Google Cast Receiver in its system apps.")
                 }
             }
 
