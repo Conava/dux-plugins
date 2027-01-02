@@ -1,0 +1,914 @@
+{
+  "%1 and %2 more": {
+    "%1 and %2 more": ""
+  },
+  "%1 can't mirror the screen": {
+    "%1 can't mirror the screen": ""
+  },
+  "%1 fps": {
+    "%1 fps": ""
+  },
+  "%1 is already casting": {
+    "%1 is already casting": ""
+  },
+  "%1 isn't available": {
+    "%1 isn't available": ""
+  },
+  "%1 items": {
+    "%1 items": ""
+  },
+  "%1 items · playing": {
+    "%1 items · playing": ""
+  },
+  "%1 items · stopped at %2": {
+    "%1 items · stopped at %2": ""
+  },
+  "%1 not found": {
+    "%1 not found": ""
+  },
+  "%1 of %2": {
+    "%1 of %2": ""
+  },
+  "%1 requires additional packages": {
+    "%1 requires additional packages": ""
+  },
+  "%1 seconds": {
+    "%1 seconds": ""
+  },
+  "%1p": {
+    "%1p": ""
+  },
+  "%1p, %2 fps": {
+    "%1p, %2 fps": ""
+  },
+  "Accept the cast on %1": {
+    "Accept the cast on %1": ""
+  },
+  "Add a folder": {
+    "Add a folder": ""
+  },
+  "Add files": {
+    "Add files": ""
+  },
+  "Add to this show": {
+    "Add to this show": ""
+  },
+  "Additional packages required": {
+    "Additional packages required": ""
+  },
+  "Advanced": {
+    "Advanced": ""
+  },
+  "AirPlay": {
+    "AirPlay": ""
+  },
+  "AirPlay connection failed": {
+    "AirPlay connection failed": ""
+  },
+  "AirPlay mirroring": {
+    "AirPlay mirroring": ""
+  },
+  "AirPlay ports (UDP)": {
+    "AirPlay ports (UDP)": ""
+  },
+  "AirPlay would set the device to full volume": {
+    "AirPlay would set the device to full volume": ""
+  },
+  "All missing packages": {
+    "All missing packages": ""
+  },
+  "All shows": {
+    "All shows": ""
+  },
+  "Allow TCP port %1 in your firewall": {
+    "Allow TCP port %1 in your firewall": ""
+  },
+  "Already casting": {
+    "Already casting": ""
+  },
+  "Always": {
+    "Always": ""
+  },
+  "Applies to the next cast": {
+    "Applies to the next cast": ""
+  },
+  "Apply now": {
+    "Apply now": ""
+  },
+  "Audio output": {
+    "Audio output": ""
+  },
+  "Audio routing": {
+    "Audio routing": ""
+  },
+  "Audio streaming": {
+    "Audio streaming": ""
+  },
+  "Automatic": {
+    "Automatic": ""
+  },
+  "Back 10 seconds": {
+    "Back 10 seconds": ""
+  },
+  "Back to current show": {
+    "Back to current show": ""
+  },
+  "Balanced (1080p, 30 fps)": {
+    "Balanced (1080p, 30 fps)": ""
+  },
+  "Bar": {
+    "Bar": ""
+  },
+  "Bitrate": {
+    "Bitrate": ""
+  },
+  "Both": {
+    "Both": ""
+  },
+  "Bug report": {
+    "Bug report": ""
+  },
+  "Caching the next items": {
+    "Caching the next items": ""
+  },
+  "Cancel": {
+    "Cancel": ""
+  },
+  "Cast": {
+    "Cast": ""
+  },
+  "Cast device": {
+    "Cast device": ""
+  },
+  "Cast helper installed": {
+    "Cast helper installed": ""
+  },
+  "Cast helper is outdated": {
+    "Cast helper is outdated": ""
+  },
+  "Cast helper not installed": {
+    "Cast helper not installed": ""
+  },
+  "Cast is not available on %1": {
+    "Cast is not available on %1": ""
+  },
+  "Cast is starting": {
+    "Cast is starting": ""
+  },
+  "Cast settings": {
+    "Cast settings": ""
+  },
+  "Cast to": {
+    "Cast to": ""
+  },
+  "Casting failed": {
+    "Casting failed": ""
+  },
+  "Casting to %1": {
+    "Casting to %1": ""
+  },
+  "Casting uses the CPU": {
+    "Casting uses the CPU": ""
+  },
+  "Casting was stopped on the device": {
+    "Casting was stopped on the device": ""
+  },
+  "Changes firewall rules in a terminal. Requires the password.": {
+    "Changes firewall rules in a terminal. Requires the password.": ""
+  },
+  "Check again": {
+    "Check again": ""
+  },
+  "Check the TV's network and enable Chromecast built-in or Google Cast Receiver in its system apps.": {
+    "Check the TV's network and enable Chromecast built-in or Google Cast Receiver in its system apps.": ""
+  },
+  "Checking packages...": {
+    "Checking packages...": ""
+  },
+  "Code": {
+    "Code": ""
+  },
+  "Collects logs and system details. May include device names, local addresses and file names, so review before sharing. Attach a screenshot for visual issues.": {
+    "Collects logs and system details. May include device names, local addresses and file names, so review before sharing. Attach a screenshot for visual issues.": ""
+  },
+  "Complete setup in the settings": {
+    "Complete setup in the settings": ""
+  },
+  "Compress large photos": {
+    "Compress large photos": ""
+  },
+  "Connecting...": {
+    "Connecting...": ""
+  },
+  "Continue": {
+    "Continue": ""
+  },
+  "Convert to compatible formats": {
+    "Convert to compatible formats": ""
+  },
+  "Copy command": {
+    "Copy command": ""
+  },
+  "Copy install command": {
+    "Copy install command": ""
+  },
+  "Copy report": {
+    "Copy report": ""
+  },
+  "Custom": {
+    "Custom": ""
+  },
+  "Custom...": {
+    "Custom...": ""
+  },
+  "Default device": {
+    "Default device": ""
+  },
+  "Delete show": {
+    "Delete show": ""
+  },
+  "Detailed logging": {
+    "Detailed logging": ""
+  },
+  "Device discovery": {
+    "Device discovery": ""
+  },
+  "Device discovery is unavailable": {
+    "Device discovery is unavailable": ""
+  },
+  "Device not listed?": {
+    "Device not listed?": ""
+  },
+  "Devices need these ports to reach this computer": {
+    "Devices need these ports to reach this computer": ""
+  },
+  "Dismiss": {
+    "Dismiss": ""
+  },
+  "Done": {
+    "Done": ""
+  },
+  "Downloads cast-helper %1 from github.com/Conava/cast-helper, verifies its checksum and runs it.": {
+    "Downloads cast-helper %1 from github.com/Conava/cast-helper, verifies its checksum and runs it.": ""
+  },
+  "Enable before reproducing an issue": {
+    "Enable before reproducing an issue": ""
+  },
+  "Enter a port between 1024 and 65535": {
+    "Enter a port between 1024 and 65535": ""
+  },
+  "Enter a port or range between 1024 and 65535": {
+    "Enter a port or range between 1024 and 65535": ""
+  },
+  "Enter the AirPlay password": {
+    "Enter the AirPlay password": ""
+  },
+  "Enter the code shown on %1": {
+    "Enter the code shown on %1": ""
+  },
+  "Enter the code shown on the screen": {
+    "Enter the code shown on the screen": ""
+  },
+  "Every %1 seconds": {
+    "Every %1 seconds": ""
+  },
+  "Experimental": {
+    "Experimental": ""
+  },
+  "Failed to copy the report": {
+    "Failed to copy the report": ""
+  },
+  "Failed to create the report": {
+    "Failed to create the report": ""
+  },
+  "Failed to download the Cast helper": {
+    "Failed to download the Cast helper": ""
+  },
+  "Failed to prepare the video": {
+    "Failed to prepare the video": ""
+  },
+  "Files and links require Chromecast": {
+    "Files and links require Chromecast": ""
+  },
+  "Filmstrip": {
+    "Filmstrip": ""
+  },
+  "Finding DLNA and Sonos devices": {
+    "Finding DLNA and Sonos devices": ""
+  },
+  "Finish setting up Cast": {
+    "Finish setting up Cast": ""
+  },
+  "Firewall": {
+    "Firewall": ""
+  },
+  "Firewall and ports": {
+    "Firewall and ports": ""
+  },
+  "Firewall rules": {
+    "Firewall rules": ""
+  },
+  "Format conversion": {
+    "Format conversion": ""
+  },
+  "Forward 10 seconds": {
+    "Forward 10 seconds": ""
+  },
+  "Frame rate": {
+    "Frame rate": ""
+  },
+  "From %1 on %2": {
+    "From %1 on %2": ""
+  },
+  "From a folder": {
+    "From a folder": ""
+  },
+  "Full setup": {
+    "Full setup": ""
+  },
+  "GPU driver can't encode H.264 or HEVC": {
+    "GPU driver can't encode H.264 or HEVC": ""
+  },
+  "GPU driver can't encode H.264 or HEVC. Check for a VA-API driver update.": {
+    "GPU driver can't encode H.264 or HEVC. Check for a VA-API driver update.": ""
+  },
+  "Grid": {
+    "Grid": ""
+  },
+  "Guest networks often hide devices": {
+    "Guest networks often hide devices": ""
+  },
+  "HEIC photos need libheif-freeworld from RPM Fusion": {
+    "HEIC photos need libheif-freeworld from RPM Fusion": ""
+  },
+  "HEIC support": {
+    "HEIC support": ""
+  },
+  "Hardware video encoding needs RPM Fusion drivers": {
+    "Hardware video encoding needs RPM Fusion drivers": ""
+  },
+  "Hardware video encoding on AMD needs Mesa from Packman": {
+    "Hardware video encoding on AMD needs Mesa from Packman": ""
+  },
+  "Help": {
+    "Help": ""
+  },
+  "Helper": {
+    "Helper": ""
+  },
+  "Helper path": {
+    "Helper path": ""
+  },
+  "Horizontal bars only": {
+    "Horizontal bars only": ""
+  },
+  "Install %1": {
+    "Install %1": ""
+  },
+  "Install %1 to play it only on the device": {
+    "Install %1 to play it only on the device": ""
+  },
+  "Install Intel's VA-API driver": {
+    "Install Intel's VA-API driver": ""
+  },
+  "Install command": {
+    "Install command": ""
+  },
+  "Install doubletake from its releases page": {
+    "Install doubletake from its releases page": ""
+  },
+  "Install doubletake-bin from the AUR": {
+    "Install doubletake-bin from the AUR": ""
+  },
+  "Install now": {
+    "Install now": ""
+  },
+  "Install with: %1": {
+    "Install with: %1": ""
+  },
+  "Installation guide": {
+    "Installation guide": ""
+  },
+  "Installed": {
+    "Installed": ""
+  },
+  "Installs cast-helper from the AUR in a terminal.": {
+    "Installs cast-helper from the AUR in a terminal.": ""
+  },
+  "Intel's video driver is missing": {
+    "Intel's video driver is missing": ""
+  },
+  "Latency": {
+    "Latency": ""
+  },
+  "Loading...": {
+    "Loading...": ""
+  },
+  "Looking for cast devices...": {
+    "Looking for cast devices...": ""
+  },
+  "Lost connection to the device": {
+    "Lost connection to the device": ""
+  },
+  "Low bandwidth (720p, 30 fps)": {
+    "Low bandwidth (720p, 30 fps)": ""
+  },
+  "Lower responds faster, higher is smoother on weak networks": {
+    "Lower responds faster, higher is smoother on weak networks": ""
+  },
+  "MKV support": {
+    "MKV support": ""
+  },
+  "Mbit/s": {
+    "Mbit/s": ""
+  },
+  "Media playback": {
+    "Media playback": ""
+  },
+  "Media port (TCP)": {
+    "Media port (TCP)": ""
+  },
+  "Mirror over AirPlay": {
+    "Mirror over AirPlay": ""
+  },
+  "Mirror over Chromecast": {
+    "Mirror over Chromecast": ""
+  },
+  "Mirroring": {
+    "Mirroring": ""
+  },
+  "Mirroring from %1": {
+    "Mirroring from %1": ""
+  },
+  "Mirroring to Chromecast isn't available": {
+    "Mirroring to Chromecast isn't available": ""
+  },
+  "Missing": {
+    "Missing": ""
+  },
+  "Missing required packages": {
+    "Missing required packages": ""
+  },
+  "Move cast here": {
+    "Move cast here": ""
+  },
+  "Move playback here": {
+    "Move playback here": ""
+  },
+  "Move slideshow here": {
+    "Move slideshow here": ""
+  },
+  "Mute": {
+    "Mute": ""
+  },
+  "NVIDIA driver has no video encoder": {
+    "NVIDIA driver has no video encoder": ""
+  },
+  "NVIDIA driver with NVENC is missing": {
+    "NVIDIA driver with NVENC is missing": ""
+  },
+  "Needed to find DLNA and Sonos devices": {
+    "Needed to find DLNA and Sonos devices": ""
+  },
+  "New Cast helper available": {
+    "New Cast helper available": ""
+  },
+  "New show": {
+    "New show": ""
+  },
+  "Next": {
+    "Next": ""
+  },
+  "Next %1 cached": {
+    "Next %1 cached": ""
+  },
+  "Next in %1 s": {
+    "Next in %1 s": ""
+  },
+  "Next photo in %1 s": {
+    "Next photo in %1 s": ""
+  },
+  "No cast devices": {
+    "No cast devices": ""
+  },
+  "No firewall detected": {
+    "No firewall detected": ""
+  },
+  "No video encoder found for this device": {
+    "No video encoder found for this device": ""
+  },
+  "None": {
+    "None": ""
+  },
+  "Not casting": {
+    "Not casting": ""
+  },
+  "Not found": {
+    "Not found": ""
+  },
+  "Not in this distribution's repositories": {
+    "Not in this distribution's repositories": ""
+  },
+  "Not installed": {
+    "Not installed": ""
+  },
+  "Off": {
+    "Off": ""
+  },
+  "Off • %1": {
+    "Off • %1": ""
+  },
+  "On %1": {
+    "On %1": ""
+  },
+  "Only for a helper in a custom location": {
+    "Only for a helper in a custom location": ""
+  },
+  "Only http and https links can be played": {
+    "Only http and https links can be played": ""
+  },
+  "Open": {
+    "Open": ""
+  },
+  "Open a playlist": {
+    "Open a playlist": ""
+  },
+  "Open in player": {
+    "Open in player": ""
+  },
+  "Open logs": {
+    "Open logs": ""
+  },
+  "Open page": {
+    "Open page": ""
+  },
+  "Open player": {
+    "Open player": ""
+  },
+  "Open port %1": {
+    "Open port %1": ""
+  },
+  "Open ports in %1": {
+    "Open ports in %1": ""
+  },
+  "Open settings": {
+    "Open settings": ""
+  },
+  "Open these ports in any other firewall on the network": {
+    "Open these ports in any other firewall on the network": ""
+  },
+  "Open these ports in the firewall": {
+    "Open these ports in the firewall": ""
+  },
+  "Options": {
+    "Options": ""
+  },
+  "Outdated": {
+    "Outdated": ""
+  },
+  "Pair": {
+    "Pair": ""
+  },
+  "Pair with %1": {
+    "Pair with %1": ""
+  },
+  "Pair with AirPlay": {
+    "Pair with AirPlay": ""
+  },
+  "Pairing with AirPlay": {
+    "Pairing with AirPlay": ""
+  },
+  "Password": {
+    "Password": ""
+  },
+  "Paste a link": {
+    "Paste a link": ""
+  },
+  "Pause": {
+    "Pause": ""
+  },
+  "Paused": {
+    "Paused": ""
+  },
+  "Photo compression": {
+    "Photo compression": ""
+  },
+  "Pick another port in the settings": {
+    "Pick another port in the settings": ""
+  },
+  "Pin a device in the panel first": {
+    "Pin a device in the panel first": ""
+  },
+  "PipeWire %1 can cause this. Use 1.6 or newer for full support.": {
+    "PipeWire %1 can cause this. Use 1.6 or newer for full support.": ""
+  },
+  "Play": {
+    "Play": ""
+  },
+  "Play a file...": {
+    "Play a file...": ""
+  },
+  "Play last": {
+    "Play last": ""
+  },
+  "Play link": {
+    "Play link": ""
+  },
+  "Play next": {
+    "Play next": ""
+  },
+  "Play now": {
+    "Play now": ""
+  },
+  "Play on device": {
+    "Play on device": ""
+  },
+  "Playback": {
+    "Playback": ""
+  },
+  "Playback failed on the device": {
+    "Playback failed on the device": ""
+  },
+  "Player": {
+    "Player": ""
+  },
+  "Playing from %1": {
+    "Playing from %1": ""
+  },
+  "Playing on %1": {
+    "Playing on %1": ""
+  },
+  "Plays files, music and links": {
+    "Plays files, music and links": ""
+  },
+  "Plays music and links": {
+    "Plays music and links": ""
+  },
+  "Port %1 is no longer used": {
+    "Port %1 is no longer used": ""
+  },
+  "Port %1 is not open": {
+    "Port %1 is not open": ""
+  },
+  "Preparing %1... %2%": {
+    "Preparing %1... %2%": ""
+  },
+  "Preparing the next video": {
+    "Preparing the next video": ""
+  },
+  "Preparing... %1%": {
+    "Preparing... %1%": ""
+  },
+  "Press Enter to close this window": {
+    "Press Enter to close this window": ""
+  },
+  "Previous": {
+    "Previous": ""
+  },
+  "Quality": {
+    "Quality": ""
+  },
+  "Recent shows": {
+    "Recent shows": ""
+  },
+  "Recommended": {
+    "Recommended": ""
+  },
+  "Recommended packages": {
+    "Recommended packages": ""
+  },
+  "Remove from recent shows": {
+    "Remove from recent shows": ""
+  },
+  "Remove from the show": {
+    "Remove from the show": ""
+  },
+  "Remove rule for port %1": {
+    "Remove rule for port %1": ""
+  },
+  "Repeat item": {
+    "Repeat item": ""
+  },
+  "Repeat item once": {
+    "Repeat item once": ""
+  },
+  "Repeat off": {
+    "Repeat off": ""
+  },
+  "Repeat show": {
+    "Repeat show": ""
+  },
+  "Repeat show once": {
+    "Repeat show once": ""
+  },
+  "Report copied": {
+    "Report copied": ""
+  },
+  "Repository": {
+    "Repository": ""
+  },
+  "Required": {
+    "Required": ""
+  },
+  "Required for casting": {
+    "Required for casting": ""
+  },
+  "Required for casting. Other packages are checked after installation.": {
+    "Required for casting. Other packages are checked after installation.": ""
+  },
+  "Required only": {
+    "Required only": ""
+  },
+  "Required packages": {
+    "Required packages": ""
+  },
+  "Resolution": {
+    "Resolution": ""
+  },
+  "Runs in a terminal. Requires the password.": {
+    "Runs in a terminal. Requires the password.": ""
+  },
+  "Save": {
+    "Save": ""
+  },
+  "Saved shows": {
+    "Saved shows": ""
+  },
+  "Screen capture stopped unexpectedly": {
+    "Screen capture stopped unexpectedly": ""
+  },
+  "Screen mirroring": {
+    "Screen mirroring": ""
+  },
+  "Screen sharing was cancelled": {
+    "Screen sharing was cancelled": ""
+  },
+  "Seconds per photo": {
+    "Seconds per photo": ""
+  },
+  "Select a device first": {
+    "Select a device first": ""
+  },
+  "Send to %1": {
+    "Send to %1": ""
+  },
+  "Send to...": {
+    "Send to...": ""
+  },
+  "Set up all": {
+    "Set up all": ""
+  },
+  "Set up required": {
+    "Set up required": ""
+  },
+  "Setup": {
+    "Setup": ""
+  },
+  "Show": {
+    "Show": ""
+  },
+  "Show last": {
+    "Show last": ""
+  },
+  "Show name": {
+    "Show name": ""
+  },
+  "Show next": {
+    "Show next": ""
+  },
+  "Show now": {
+    "Show now": ""
+  },
+  "Show the device name": {
+    "Show the device name": ""
+  },
+  "Show the pill": {
+    "Show the pill": ""
+  },
+  "Shows": {
+    "Shows": ""
+  },
+  "Slideshow interval": {
+    "Slideshow interval": ""
+  },
+  "Smooth (1080p, 60 fps)": {
+    "Smooth (1080p, 60 fps)": ""
+  },
+  "Sound also plays on this computer": {
+    "Sound also plays on this computer": ""
+  },
+  "Sound plays on this computer": {
+    "Sound plays on this computer": ""
+  },
+  "Start a show on %1": {
+    "Start a show on %1": ""
+  },
+  "Start show": {
+    "Start show": ""
+  },
+  "Starting...": {
+    "Starting...": ""
+  },
+  "Stop": {
+    "Stop": ""
+  },
+  "Stop casting": {
+    "Stop casting": ""
+  },
+  "Stopped at %1 of %2": {
+    "Stopped at %1 of %2": ""
+  },
+  "Stopping...": {
+    "Stopping...": ""
+  },
+  "Subtitles": {
+    "Subtitles": ""
+  },
+  "Switch to this show": {
+    "Switch to this show": ""
+  },
+  "The cast helper stopped unexpectedly": {
+    "The cast helper stopped unexpectedly": ""
+  },
+  "The command failed": {
+    "The command failed": ""
+  },
+  "The device can't play this file": {
+    "The device can't play this file": ""
+  },
+  "The device can't reach this computer": {
+    "The device can't reach this computer": ""
+  },
+  "The device didn't accept the cast in time": {
+    "The device didn't accept the cast in time": ""
+  },
+  "The device left the network": {
+    "The device left the network": ""
+  },
+  "The device refused the cast": {
+    "The device refused the cast": ""
+  },
+  "The media port is already in use": {
+    "The media port is already in use": ""
+  },
+  "The ports are open": {
+    "The ports are open": ""
+  },
+  "This device": {
+    "This device": ""
+  },
+  "This device can't play files and links": {
+    "This device can't play files and links": ""
+  },
+  "This link can't be played on the device": {
+    "This link can't be played on the device": ""
+  },
+  "This port is already in use": {
+    "This port is already in use": ""
+  },
+  "Timer off": {
+    "Timer off": ""
+  },
+  "Troubleshooting": {
+    "Troubleshooting": ""
+  },
+  "Unmute": {
+    "Unmute": ""
+  },
+  "Update cast-helper to use the NVIDIA GPU": {
+    "Update cast-helper to use the NVIDIA GPU": ""
+  },
+  "Update now": {
+    "Update now": ""
+  },
+  "Updating is recommended. Version %1 still works, but some features may be missing.": {
+    "Updating is recommended. Version %1 still works, but some features may be missing.": ""
+  },
+  "Updating...": {
+    "Updating...": ""
+  },
+  "Used for: %1": {
+    "Used for: %1": ""
+  },
+  "Video codec": {
+    "Video codec": ""
+  },
+  "Video thumbnails": {
+    "Video thumbnails": ""
+  },
+  "While casting": {
+    "While casting": ""
+  },
+  "YouTube didn't start on the device": {
+    "YouTube didn't start on the device": ""
+  },
+  "cast device": {
+    "cast device": ""
+  },
+  "ms": {
+    "ms": ""
+  },
+  "seconds": {
+    "seconds": ""
+  }
+}
